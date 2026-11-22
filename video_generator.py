@@ -1,8 +1,9 @@
 import uuid
 import os
 import json
+import logging
 from pathlib import Path
-from urllib.parse import urljoin, quote
+from urllib.parse import urljoin, quote, urlparse
 
 import requests
 
@@ -89,18 +90,29 @@ def generer_video(prompt, duree=5, format_video="paysage"):
                     if contenu == "[DONE]":
                         break
 
-                    print(
-                        f"[LTX DEBUG] événement={type_evenement} données={contenu[:2000]}",
-                        flush=True
+                    logging.debug(
+                        "LTX événement=%s données=%s",
+                        type_evenement,
+                        contenu[:2000]
                     )
+
+                    if type_evenement == "error":
+                        try:
+                            details = json.loads(contenu)
+                        except json.JSONDecodeError:
+                            details = contenu
+
+                        if isinstance(details, dict):
+                            details = details.get("error", details)
+
+                        return {
+                            "error": f"Erreur LTX : {str(details)[:1000]}"
+                        }
 
                     try:
                         resultat = json.loads(contenu)
                     except json.JSONDecodeError:
                         continue
-
-                    if type_evenement == "error":
-                        return {"error": f"Erreur LTX : {contenu or 'Aucun détail fourni'}"}
 
                     if type_evenement == "complete":
                         break
@@ -136,17 +148,69 @@ def generer_video(prompt, duree=5, format_video="paysage"):
             else:
                 return {"error": "Lien du fichier vidéo absent."}
 
-            # 3. Télécharger la vidéo
-            telechargement = session.get(url, timeout=(30, 300))
-            telechargement.raise_for_status()
+            # Vérifier que le téléchargement provient bien de LTX
+            url_parsee = urlparse(url)
+            serveur_ltx = urlparse(API_URL)
 
-            if not telechargement.content:
-                return {"error": "Le fichier vidéo téléchargé est vide."}
+            if (
+                url_parsee.scheme != "https"
+                or url_parsee.netloc.lower() != serveur_ltx.netloc.lower()
+            ):
+                logging.warning("URL vidéo externe refusée.")
+                return {"error": "Le lien vidéo fourni par LTX est invalide."}
+
+            # 3. Télécharger la vidéo avec une limite de 100 Mo
+            limite = 100 * 1024 * 1024
 
             VIDEO_DIR.mkdir(parents=True, exist_ok=True)
 
             nom = f"nexora_{uuid.uuid4().hex[:12]}.mp4"
-            (VIDEO_DIR / nom).write_bytes(telechargement.content)
+            destination = VIDEO_DIR / nom
+            taille = 0
+
+            try:
+                with session.get(
+                    url,
+                    stream=True,
+                    timeout=(30, 300)
+                ) as telechargement:
+                    telechargement.raise_for_status()
+
+                    longueur = telechargement.headers.get("Content-Length")
+
+                    if longueur is not None:
+                        try:
+                            longueur = int(longueur)
+                        except (TypeError, ValueError):
+                            return {"error": "Taille de vidéo annoncée invalide."}
+
+                        if longueur < 0:
+                            return {"error": "Taille de vidéo annoncée invalide."}
+
+                        if longueur > limite:
+                            return {"error": "La vidéo dépasse la limite de 100 Mo."}
+
+                    with destination.open("wb") as fichier:
+                        for bloc in telechargement.iter_content(
+                            chunk_size=1024 * 1024
+                        ):
+                            if not bloc:
+                                continue
+
+                            taille += len(bloc)
+
+                            if taille > limite:
+                                raise ValueError("VIDEO_TOO_LARGE")
+
+                            fichier.write(bloc)
+
+                if taille == 0:
+                    destination.unlink(missing_ok=True)
+                    return {"error": "Le fichier vidéo téléchargé est vide."}
+
+            except Exception:
+                destination.unlink(missing_ok=True)
+                raise
 
             return {
                 "video": f"/static/videos/{nom}",
@@ -156,8 +220,21 @@ def generer_video(prompt, duree=5, format_video="paysage"):
     except requests.Timeout:
         return {"error": "LTX met trop de temps à répondre. Réessaie plus tard."}
 
-    except requests.RequestException as erreur:
-        return {"error": f"Erreur de communication avec LTX : {erreur}"}
+    except requests.RequestException:
+        logging.exception("Erreur de communication avec LTX")
+        return {
+            "error": "Impossible de communiquer avec le moteur vidéo. Réessaie plus tard."
+        }
 
-    except Exception as erreur:
-        return {"error": f"Erreur vidéo : {erreur}"}
+    except ValueError as erreur:
+        if str(erreur) == "VIDEO_TOO_LARGE":
+            return {"error": "La vidéo dépasse la limite de 100 Mo."}
+
+        logging.exception("Réponse vidéo invalide")
+        return {"error": "Le moteur vidéo a renvoyé une réponse invalide."}
+
+    except Exception:
+        logging.exception("Erreur inattendue lors de la génération vidéo")
+        return {
+            "error": "Une erreur inattendue est survenue pendant la génération vidéo."
+        }

@@ -1,4 +1,5 @@
 import os
+import logging
 import uuid
 import base64
 import requests
@@ -12,7 +13,16 @@ MODEL_POLLI = "tongyi-mai/z-image-turbo"
 MODEL_CLOUDFLARE = "@cf/black-forest-labs/flux-2-dev"
 
 
+MAX_IMAGE_BYTES = 10 * 1024 * 1024
+
+
 def sauvegarder_image(contenu):
+    if not isinstance(contenu, bytes) or not contenu:
+        return None
+
+    if len(contenu) > MAX_IMAGE_BYTES:
+        raise ValueError("IMAGE_TOO_LARGE")
+
     if contenu.startswith(b"\x89PNG\r\n\x1a\n"):
         extension = "png"
     elif contenu.startswith(b"\xff\xd8\xff"):
@@ -24,18 +34,22 @@ def sauvegarder_image(contenu):
     dossier.mkdir(parents=True, exist_ok=True)
 
     nom = str(uuid.uuid4()) + "." + extension
-    (dossier / nom).write_bytes(contenu)
+    destination = dossier / nom
+    destination.write_bytes(contenu)
+
     return "/static/images/" + nom
 
 
 def generer_pollinations(prompt):
     cle = os.getenv("POLLINATIONS_API_KEY")
     if not cle:
-        raise Exception("Clé Pollinations absente sur Render.")
+        raise Exception("Clé Pollinations absente.")
 
     url = "https://gen.pollinations.ai/image/" + quote(prompt[:3000], safe="")
 
-    r = requests.get(
+    contenu = bytearray()
+
+    with requests.get(
         url,
         headers={"Authorization": f"Bearer {cle}"},
         params={
@@ -43,15 +57,38 @@ def generer_pollinations(prompt):
             "width": 1024,
             "height": 1024
         },
-        timeout=300
-    )
+        timeout=(20, 300),
+        stream=True
+    ) as r:
+        if not r.ok:
+            raise requests.HTTPError(
+                f"Pollinations HTTP {r.status_code}"
+            )
 
-    if not r.ok:
-        raise Exception(f"Pollinations HTTP {r.status_code}: {r.text[:300]}")
+        longueur = r.headers.get("Content-Length")
 
-    resultat = sauvegarder_image(r.content)
+        if longueur is not None:
+            try:
+                longueur = int(longueur)
+            except (TypeError, ValueError):
+                raise ValueError("Taille Pollinations invalide.")
+
+            if longueur < 0 or longueur > MAX_IMAGE_BYTES:
+                raise ValueError("IMAGE_TOO_LARGE")
+
+        for bloc in r.iter_content(chunk_size=64 * 1024):
+            if not bloc:
+                continue
+
+            contenu.extend(bloc)
+
+            if len(contenu) > MAX_IMAGE_BYTES:
+                raise ValueError("IMAGE_TOO_LARGE")
+
+    resultat = sauvegarder_image(bytes(contenu))
+
     if not resultat:
-        raise Exception("Pollinations n'a pas renvoyé une image PNG ou JPEG.")
+        raise Exception("Image Pollinations invalide.")
 
     return resultat
 
@@ -88,7 +125,23 @@ def generer_cloudflare(prompt):
     if not image_base64:
         raise Exception("Aucune image reçue de Cloudflare.")
 
-    contenu = base64.b64decode(image_base64)
+    try:
+        if not isinstance(image_base64, str):
+            raise ValueError("Format Base64 invalide.")
+
+        taille_max_base64 = ((MAX_IMAGE_BYTES + 2) // 3) * 4
+
+        if len(image_base64) > taille_max_base64:
+            raise ValueError("IMAGE_TOO_LARGE")
+
+        contenu = base64.b64decode(image_base64, validate=True)
+
+    except ValueError as erreur:
+        if str(erreur) == "IMAGE_TOO_LARGE":
+            raise
+        raise ValueError("Cloudflare a renvoyé une image Base64 invalide.")
+    except TypeError:
+        raise ValueError("Cloudflare a renvoyé une image Base64 invalide.")
     resultat = sauvegarder_image(contenu)
 
     if not resultat:
@@ -165,11 +218,23 @@ def generer_image(prompt):
 
     try:
         return generer_cloudflare(prompt)
+
     except Exception as erreur_cloud:
+        logging.warning(
+            "Cloudflare image indisponible : %s",
+            type(erreur_cloud).__name__
+        )
+
         try:
             return generer_pollinations(prompt)
+
         except Exception as erreur_polli:
+            logging.error(
+                "Pollinations image indisponible : %s",
+                type(erreur_polli).__name__
+            )
             return (
-                "Erreur FLUX.2 Dev : " + str(erreur_cloud)[:250]
-                + " | Secours Pollinations : " + str(erreur_polli)[:250]
+                "Impossible de générer l'image pour le moment. "
+                "Les moteurs d'images sont momentanément indisponibles. "
+                "Réessaie plus tard."
             )

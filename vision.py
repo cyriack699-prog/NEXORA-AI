@@ -1,5 +1,6 @@
 import os
 import base64
+import logging
 import requests
 from pathlib import Path
 from dotenv import load_dotenv
@@ -7,27 +8,49 @@ from dotenv import load_dotenv
 load_dotenv(Path(__file__).parent / ".env")
 
 MODEL = "gemini-3.5-flash-lite"
+MAX_IMAGE_BYTES = 8 * 1024 * 1024
+
 
 def analyser_photo(image, question=None):
-    if not image:
-        return "Aucune image reçue."
+    if not isinstance(image, bytes) or not image:
+        return "Aucune image valide reçue."
+
+    if len(image) > MAX_IMAGE_BYTES:
+        return "Image trop volumineuse : limite de 8 Mo."
+
+    if image.startswith(b"\x89PNG\r\n\x1a\n"):
+        mime = "image/png"
+    elif image.startswith(b"\xff\xd8\xff"):
+        mime = "image/jpeg"
+    elif image.startswith(b"RIFF") and image[8:12] == b"WEBP":
+        mime = "image/webp"
+    else:
+        return "Format d'image non reconnu. Utilise PNG, JPEG ou WEBP."
 
     api_key = os.getenv("GEMINI_API_KEY")
-
     if not api_key:
         return "Configuration Gemini manquante : clé API non configurée."
 
-    try:
-        if image.startswith(b"\x89PNG"):
-            mime = "image/png"
-        elif image.startswith(b"RIFF") and image[8:12] == b"WEBP":
-            mime = "image/webp"
-        elif image.startswith(b"GIF8"):
-            mime = "image/gif"
-        else:
-            mime = "image/jpeg"
+    demande = question.strip() if isinstance(question, str) else ""
+    if not demande:
+        demande = "Décris cette image et explique ses éléments importants."
 
-        image_base64 = base64.b64encode(image).decode("utf-8")
+    prompt = (
+        "Tu es le système de vision de NEXORA AI. "
+        "Analyse l'image avec précision et réponds en français naturel, clair et professionnel.\n\n"
+        "RÈGLES :\n"
+        "- Commence par l'information essentielle.\n"
+        "- Décris uniquement les éléments réellement visibles.\n"
+        "- Signale clairement les détails incertains.\n"
+        "- Recopie fidèlement les textes lisibles dans l'image.\n"
+        "- Ne présente jamais une supposition comme un fait.\n"
+        "- Réponds précisément à la demande, sans répétitions inutiles.\n\n"
+        "DEMANDE DE L'UTILISATEUR :\n"
+        + demande[:3000]
+    )
+
+    try:
+        image_base64 = base64.b64encode(image).decode("ascii")
 
         url = (
             "https://generativelanguage.googleapis.com/v1beta/models/"
@@ -49,27 +72,7 @@ def analyser_photo(image, question=None):
                                 "data": image_base64
                             }
                         },
-                        {
-                            "text": (
-                                "Tu es le système de vision de NEXORA AI. "
-                                "Analyse l'image avec précision et réponds dans un français naturel, "
-                                "fluide, clair et professionnel.\n\n"
-                                "RÈGLES DE RÉDACTION :\n"
-                                "- Commence directement par l'information essentielle.\n"
-                                "- Privilégie des paragraphes naturels et bien construits.\n"
-                                "- N'utilise des titres ou des listes que s'ils améliorent réellement la clarté.\n"
-                                "- Évite les répétitions, les longues introductions et les conclusions artificielles.\n"
-                                "- Décris uniquement les éléments réellement visibles. Ne présente jamais une supposition comme un fait.\n"
-                                "- Si un détail est incertain, indique-le clairement.\n"
-                                "- Pour les textes présents dans l'image, recopie fidèlement les mots lisibles. "
-                                "Ne corrige pas silencieusement les fautes et ne prétends pas voir un texte illisible.\n"
-                                "- Adapte la longueur à la question : sois concis lorsque c'est suffisant et détaillé lorsque c'est utile.\n"
-                                "- Réponds précisément à la demande, sans transformer systématiquement l'analyse en catalogue.\n\n"
-                                "DEMANDE DE L'UTILISATEUR :\n"
-                                + (question.strip() if isinstance(question, str) and question.strip()
-                                   else "Décris cette image et explique ses éléments importants.")
-                            )
-                        }
+                        {"text": prompt}
                     ]
                 }],
                 "generationConfig": {
@@ -77,33 +80,52 @@ def analyser_photo(image, question=None):
                     "temperature": 0.4
                 }
             },
-            timeout=120
+            timeout=(15, 120)
         )
 
         if not reponse.ok:
             try:
-                detail = reponse.json().get("error", {}).get("message", "")
-            except Exception:
+                donnees_erreur = reponse.json()
+                detail = donnees_erreur.get("error", {}).get("message", "")
+            except (ValueError, AttributeError):
                 detail = ""
 
-            return f"Gemini HTTP {reponse.status_code} : {detail or 'Erreur API'}"
+            logging.warning("Gemini Vision HTTP %s", reponse.status_code)
+
+            return (
+                f"Gemini HTTP {reponse.status_code} : "
+                f"{str(detail)[:250] or 'Erreur API'}"
+            )
 
         donnees = reponse.json()
         candidats = donnees.get("candidates", [])
 
-        if not candidats:
+        if not isinstance(candidats, list) or not candidats:
             return "Gemini n'a fourni aucune réponse."
 
-        parties = candidats[0].get("content", {}).get("parts", [])
+        contenu = candidats[0].get("content", {})
+        parties = contenu.get("parts", [])
+
         texte = "\n".join(
-            p["text"] for p in parties if p.get("text")
+            partie["text"]
+            for partie in parties
+            if isinstance(partie, dict)
+            and isinstance(partie.get("text"), str)
+            and partie["text"].strip()
         )
 
         return texte or "Aucune réponse textuelle reçue de Gemini."
 
     except requests.exceptions.Timeout:
-        return "Délai dépassé : Gemini met trop de temps."
+        return "Délai dépassé : Gemini met trop de temps à répondre."
     except requests.exceptions.ConnectionError:
         return "Connexion impossible à Gemini."
-    except Exception as e:
-        return "Erreur technique : " + str(e)[:200]
+    except requests.exceptions.RequestException:
+        logging.exception("Erreur de communication avec Gemini Vision")
+        return "Erreur de communication avec le moteur de vision."
+    except (ValueError, TypeError, AttributeError, KeyError):
+        logging.exception("Réponse Gemini Vision invalide")
+        return "Gemini a renvoyé une réponse invalide."
+    except Exception:
+        logging.exception("Erreur inattendue dans le moteur de vision")
+        return "Une erreur inattendue est survenue pendant l'analyse."

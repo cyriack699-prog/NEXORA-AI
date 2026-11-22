@@ -2328,6 +2328,14 @@ let modeDeveloppeur = false;
 function activerModeDeveloppeur(){
     document.getElementById("menu-ajout").classList.remove("ouvert");
 
+    if(modeDeveloppeur){
+        modeDeveloppeur = false;
+        input.placeholder = "Écris à NEXORA AI...";
+        afficherMessage("💬 Mode développeur désactivé. Tu es revenu au chat normal.", "bot");
+        input.focus();
+        return;
+    }
+
     modeDeveloppeur = true;
     input.placeholder = "Décris le projet que tu souhaites créer...";
 

@@ -23,6 +23,7 @@ if not os.path.exists(".secret_key"):
 with open(".secret_key") as f:
     app.config["SECRET_KEY"] = f.read().strip()
 
+
 def demande_image(message):
     import unicodedata
     import re
@@ -38,23 +39,40 @@ def demande_image(message):
     texte = re.sub(r"[^a-z0-9 ]", " ", texte)
     texte = re.sub(r"\s+", " ", texte).strip()
 
-    visuels = [
-        r"\bimage(s)?\b",
-        r"\bphoto(s)?\b",
-        r"\bphotographie(s)?\b",
+    developpement = [
+        r"\bapplication(s)?\b",
+        r"\bapp(s)?\b",
+        r"\bsite(s)? web\b",
+        r"\bsite(s)? internet\b",
+        r"\bpage(s)? web\b",
+        r"\bprogramme(s)?\b",
+        r"\bprogrammation\b",
+        r"\bcode(r)?\b",
+        r"\blogiciel(s)?\b",
+        r"\bplateforme(s)?\b",
+        r"\bbot(s)?\b",
+    ]
+
+    visuels_forts = [
         r"\blogos?\b",
-        r"\bdessin(s)?\b",
-        r"\billustration(s)?\b",
+        r"\baffiche(s)?\b",
         r"\bportrait(s)?\b",
         r"\bavatar(s)?\b",
-        r"\baffiche(s)?\b",
-        r"\bbanniere(s)?\b",
+        r"\billustration(s)?\b",
+        r"\bdessin(s)?\b",
+        r"\bphotographie(s)?\b",
         r"\bwallpaper(s)?\b",
         r"\bfond d ecran\b",
+        r"\bbanniere(s)?\b",
+    ]
+
+    visuels_generaux = [
+        r"\bimage(s)?\b",
+        r"\bphoto(s)?\b",
         r"\brendu 3d\b",
     ]
 
-    action_dessin = [
+    actions_image = [
         r"\bdessine(r)?\b",
         r"\bpeins?\b",
         r"\billustre(r)?\b",
@@ -63,40 +81,38 @@ def demande_image(message):
         r"\bfabrique(r)?\b",
         r"\brealise(r)?\b",
         r"\bproduis?\b",
+        r"\bfais?\b",
+        r"\bfaire\b",
     ]
 
-    developpement = [
-        r"\bapplication(s)?\b",
-        r"\bapp(s)?\b",
-        r"\bsite(s)? web\b",
-        r"\bsite(s)? internet\b",
-        r"\bpage(s)? web\b",
-        r"\bprogramme(s)?\b",
-        r"\bprogrammer\b",
-        r"\bprogrammation\b",
-        r"\bcode\b",
-        r"\bcoder\b",
-        r"\blogiciel(s)?\b",
-        r"\bplateforme(s)?\b",
-        r"\bbot(s)?\b",
-    ]
-
-    contient_visuel = any(re.search(p, texte) for p in visuels)
-    contient_action = any(re.search(p, texte) for p in action_dessin)
     contient_developpement = any(
         re.search(p, texte) for p in developpement
     )
 
-    if contient_visuel and contient_action:
+    contient_visuel_fort = any(
+        re.search(p, texte) for p in visuels_forts
+    )
+
+    contient_visuel = (
+        contient_visuel_fort
+        or any(re.search(p, texte) for p in visuels_generaux)
+    )
+
+    contient_action = any(
+        re.search(p, texte) for p in actions_image
+    )
+
+    # Un logo, portrait ou une affiche reste une demande visuelle,
+    # même si le texte mentionne une application ou un site.
+    if contient_visuel_fort and contient_action:
         return True
 
+    # Un projet de développement ne doit pas être confondu
+    # avec une simple mention d'image de fond.
     if contient_developpement:
         return False
 
-    if re.search(r"\bdessine(r)?\b|\bpeins?\b|\billustre(r)?\b", texte):
-        return True
-
-    return False
+    return contient_visuel and contient_action
 
 @app.route("/")
 def accueil():
@@ -155,7 +171,7 @@ def chat():
 
             if nom.endswith(".pdf"):
                 lecteur = PdfReader(BytesIO(contenu))
-                texte = "\\n".join(
+                texte = "\n".join(
                     page.extract_text() or ""
                     for page in lecteur.pages[:10]
                 )
@@ -174,7 +190,7 @@ def chat():
                         valeurs = [str(c.value or "") for c in ligne]
                         lignes.append(" | ".join(valeurs))
 
-                texte = "\\n".join(lignes)
+                texte = "\n".join(lignes)
                 classeur.close()
 
             else:
@@ -186,7 +202,7 @@ def chat():
             message = request.form.get("message", "Analyse ce document et explique-moi son contenu.")
 
             reponse = repondre(
-                message + "\\n\\nContenu du document :\\n" + texte[:12000]
+                message + "\n\nContenu du document :\n" + texte[:12000]
             )
 
             return jsonify({"response": reponse})
@@ -434,7 +450,7 @@ def creer_video():
 
 @app.route("/nouveau")
 def nouveau():
-    return render_template("nexora.html")
+    return render_template("index.html")
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)

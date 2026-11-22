@@ -267,6 +267,12 @@ RÈGLES D'ADAPTATION :
                 timeout=90
             )
 
+            if not reponse_groq.ok:
+                logging.warning(
+                    "Groq a renvoyé HTTP %s",
+                    reponse_groq.status_code
+                )
+
             if reponse_groq.ok:
                 resultat_groq = reponse_groq.json()
                 choix = resultat_groq.get("choices", [])
@@ -278,11 +284,18 @@ RÈGLES D'ADAPTATION :
                 if isinstance(texte_groq, str) and texte_groq.strip():
                     return texte_groq.strip()
 
-        except (requests.RequestException, ValueError, TypeError):
-            pass
+        except (requests.RequestException, ValueError, TypeError) as erreur:
+            logging.warning(
+                "Groq indisponible : %s",
+                type(erreur).__name__
+            )
 
     # SECOURS : Cloudflare si Groq est indisponible.
-
+    if not URL or not API_TOKEN:
+        return (
+            "Groq est momentanément indisponible et "
+            "le moteur de secours Cloudflare n'est pas configuré."
+        )
 
     donnees = {
         "messages": messages,
