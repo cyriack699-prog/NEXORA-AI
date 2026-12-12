@@ -3193,7 +3193,10 @@ async function envoyerPhotoEnAttente(){
         const donnees = await resultat.json();
         if(!resultat.ok) throw new Error(donnees.response || "Erreur serveur");
 
-        attente.textContent = donnees.response || "Aucune réponse reçue.";
+        await afficherTexteProgressif(
+            attente,
+            donnees.response || "Aucune réponse reçue."
+        );
         discussion.push({texte:donnees.response || "",role:"bot"});
         sauvegarder();
 
@@ -3256,7 +3259,10 @@ async function envoyerFichier(champ){
 
         if(!resultat.ok) throw new Error(donnees.response || "Erreur serveur");
 
-        attente.textContent = donnees.response || "Aucune réponse reçue.";
+        await afficherTexteProgressif(
+            attente,
+            donnees.response || "Aucune réponse reçue."
+        );
 
         discussion.push({texte:"Fichier : "+fichier.name, role:"user"});
         discussion.push({texte:donnees.response || "", role:"bot"});
