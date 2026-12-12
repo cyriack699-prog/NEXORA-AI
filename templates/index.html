@@ -2811,20 +2811,21 @@ async function afficherTexteProgressif(element, texte){
     element.classList.remove("nexora-thinking-message");
     element.classList.add("astro-reponse-en-cours");
 
-
-
     const sortie = document.createElement("div");
     sortie.className = "reponse-progressive";
     element.appendChild(sortie);
 
     const reduire = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const vitesse = reduire ? 0 : 5;
-    const taille = 4;
+    const vitesse = reduire ? 0 : 12;
+    const taille = 8;
 
     texte = String(texte ?? "");
 
     for(let i = 0; i < texte.length; i += taille){
-        sortie.textContent += texte.slice(i, i + taille);
+        const contenu = texte.slice(0, i + taille);
+
+        rendreMarkdown(sortie, contenu);
+
         chat.scrollTop = chat.scrollHeight;
 
         if(vitesse){
@@ -2837,6 +2838,7 @@ async function afficherTexteProgressif(element, texte){
     element.classList.add("astro-reponse-terminee");
     chat.scrollTop = chat.scrollHeight;
 }
+
 async function envoyer(){
 const texte=input.value.trim();
 const bouton=document.getElementById("bouton");
