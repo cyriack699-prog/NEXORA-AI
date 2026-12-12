@@ -2470,7 +2470,7 @@ function activerModeDeveloppeur(){
 }
 
 let parametresNexora = {
-    longueur: "normale",
+    longueur: "courte",
     creativite: "normale",
     memoire: true
 };
@@ -2481,6 +2481,13 @@ try {
     );
     parametresNexora = {...parametresNexora, ...anciensParametres};
 } catch(e) {}
+
+// Migration unique : adopter les réponses courtes sans perdre les autres préférences.
+if (localStorage.getItem("nexora_longueur_defaut_v1") !== "1") {
+    parametresNexora.longueur = "courte";
+    localStorage.setItem("nexora_parametres", JSON.stringify(parametresNexora));
+    localStorage.setItem("nexora_longueur_defaut_v1", "1");
+}
 
 function appliquerParametres(){
     document.getElementById("nexora-longueur").value = parametresNexora.longueur;
@@ -6449,10 +6456,10 @@ body.dark-theme .welcome .orb {
 #chat .message.bot .reponse-progressive {
     font-family: Inter, -apple-system, BlinkMacSystemFont,
                  "Segoe UI", Roboto, Arial, sans-serif !important;
-    font-size: 18px !important;
-    line-height: 1.8 !important;
+    font-size: 17px !important;
+    line-height: 1.6 !important;
     font-weight: 400;
-    letter-spacing: 0.01em;
+    letter-spacing: normal;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
 }
@@ -6464,11 +6471,11 @@ body.dark-theme .welcome .orb {
 }
 
 #chat .message.bot p {
-    margin-bottom: 15px;
+    margin-bottom: 9px;
 }
 
 #chat .message.bot li {
-    margin-bottom: 7px;
+    margin-bottom: 5px;
 }
 
 #chat .message.bot strong {
@@ -6479,7 +6486,7 @@ body.dark-theme .welcome .orb {
     #chat .message.bot,
     #chat .message.bot .reponse-progressive {
         font-size: 17px !important;
-        line-height: 1.8 !important;
+        line-height: 1.6 !important;
     }
 }
 </style>

@@ -164,13 +164,13 @@ def repondre(message, historique=None, parametres=None):
 
     parametres = parametres if isinstance(parametres, dict) else {}
 
-    longueur = parametres.get("longueur", "normale")
+    longueur = parametres.get("longueur", "courte")
     creativite = parametres.get("creativite", "normale")
 
     limites = {
-        "courte": 500,
-        "normale": 1200,
-        "detaillee": 2000
+        "courte": 400,
+        "normale": 800,
+        "detaillee": 1800
     }
 
     temperatures = {
@@ -180,8 +180,8 @@ def repondre(message, historique=None, parametres=None):
     }
 
     consignes = {
-        "courte": "Réponds de manière courte et directe.",
-        "normale": "Donne une réponse équilibrée et claire.",
+        "courte": "Réponds brièvement et directement. Va à l’essentiel. Pour une question simple, utilise 1 à 3 phrases. Évite les introductions et conclusions inutiles.",
+        "normale": "Donne une réponse claire et concise. Utilise un court paragraphe ou quelques points. Évite les répétitions et les détails inutiles.",
         "detaillee": "Donne une réponse détaillée et bien expliquée."
     }
 
@@ -273,7 +273,7 @@ RÈGLES D'ADAPTATION :
                 json={
                     "model": os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
                     "messages": messages,
-                    "max_completion_tokens": max(1024, limites.get(longueur, 1200)),
+                    "max_completion_tokens": limites.get(longueur, 800),
                     "reasoning_effort": "low",
                     "include_reasoning": False
                 },
@@ -312,7 +312,7 @@ RÈGLES D'ADAPTATION :
 
     donnees = {
         "messages": messages,
-        "max_tokens": limites.get(longueur, 1200),
+        "max_tokens": limites.get(longueur, 800),
         "temperature": temperatures.get(creativite, 0.7)
     }
 
