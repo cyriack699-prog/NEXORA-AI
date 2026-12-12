@@ -107,8 +107,22 @@ def demande_image(message):
     if contient_visuel_fort and contient_action:
         return True
 
-    # Un projet de développement ne doit pas être confondu
-    # avec une simple mention d'image de fond.
+    # Les verbes de dessin déclenchent une création visuelle
+    # même sans le mot "image".
+    action_dessin = any(
+        re.search(p, texte)
+        for p in [
+            r"\bdessine(r)?\b",
+            r"\bpeins?\b",
+            r"\billustre(r)?\b",
+        ]
+    )
+
+    if action_dessin and not contient_developpement:
+        return True
+
+    # Un projet de développement ne doit pas déclencher
+    # le générateur d'images par erreur.
     if contient_developpement:
         return False
 
@@ -150,7 +164,15 @@ def chat():
             message = request.form.get(
                 "message",
                 "Aide-moi à comprendre cet exercice."
-            ).strip()
+            )
+
+            if not isinstance(message, str):
+                return jsonify({"response": "Message invalide."}), 400
+
+            message = message.strip()
+
+            if len(message) > 4000:
+                return jsonify({"response": "Ton message est trop long."}), 400
 
             reponse = analyser_photo(image, message)
 
@@ -162,7 +184,14 @@ def chat():
         fichier = request.files.get("fichier")
 
         if fichier:
-            nom = fichier.filename.lower()
+            nom_fichier = fichier.filename or ""
+
+            if not nom_fichier.strip():
+                return jsonify({
+                    "response": "Le fichier envoyé n'a pas de nom valide."
+                }), 400
+
+            nom = Path(nom_fichier.replace("\\", "/")).name.lower()
 
             contenu = fichier.read(8 * 1024 * 1024 + 1)
 
@@ -199,7 +228,18 @@ def chat():
             if not texte.strip():
                 return jsonify({"response": "Je n'ai trouvé aucun texte lisible dans ce fichier."})
 
-            message = request.form.get("message", "Analyse ce document et explique-moi son contenu.")
+            message = request.form.get(
+                "message",
+                "Analyse ce document et explique-moi son contenu."
+            )
+
+            if not isinstance(message, str):
+                return jsonify({"response": "Message invalide."}), 400
+
+            message = message.strip()
+
+            if len(message) > 4000:
+                return jsonify({"response": "Ton message est trop long."}), 400
 
             reponse = repondre(
                 message + "\n\nContenu du document :\n" + texte[:12000]
@@ -207,7 +247,11 @@ def chat():
 
             return jsonify({"response": reponse})
 
-        data = request.get_json(silent=True) or {}
+        data = request.get_json(silent=True)
+
+        if not isinstance(data, dict):
+            return jsonify({"response": "Données invalides."}), 400
+
         message = data.get("message", "")
 
         if not isinstance(message, str):
@@ -228,7 +272,7 @@ def chat():
                 return jsonify({"response": resultat or "La génération a échoué."})
 
             return jsonify({
-                "response": "Voici ton image générée par NEXORA AI !",
+                "response": "Voici ton image générée par Astro AI !",
                 "image": resultat
             })
 
@@ -293,7 +337,13 @@ def chat():
 
 @app.route("/developer", methods=["POST"])
 def creer_projet():
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "success": False,
+            "error": "Données du projet invalides."
+        }), 400
 
     message = data.get("message", "")
 
@@ -401,7 +451,7 @@ def telecharger_projet(project_id):
             archive,
             mimetype="application/zip",
             as_attachment=True,
-            download_name=f"NEXORA-{project_id}.zip"
+            download_name=f"Astro-{project_id}.zip"
         )
 
     except FileNotFoundError:
@@ -421,7 +471,10 @@ def telecharger_projet(project_id):
 
 @app.route("/creer-video", methods=["POST"])
 def creer_video():
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({"error": "Données de vidéo invalides."}), 400
 
     prompt = data.get("prompt", "")
     duree = data.get("duree", 5)
@@ -429,6 +482,14 @@ def creer_video():
 
     if not isinstance(prompt, str) or not prompt.strip():
         return jsonify({"error": "Décris la vidéo à créer."}), 400
+
+    prompt = prompt.strip()
+
+    if len(prompt) > 1000:
+        return jsonify({"error": "La description est trop longue (1000 caractères maximum)."}), 400
+
+    if isinstance(duree, bool):
+        return jsonify({"error": "Durée invalide. Choisis 2, 5 ou 8 secondes."}), 400
 
     try:
         duree = int(duree)
@@ -438,15 +499,27 @@ def creer_video():
     if duree not in (2, 5, 8):
         return jsonify({"error": "Durées disponibles : 2, 5 ou 8 secondes."}), 400
 
-    if format_video not in ("paysage", "portrait"):
+    if not isinstance(format_video, str) or format_video not in ("paysage", "portrait"):
         return jsonify({"error": "Format vidéo invalide."}), 400
 
-    resultat = generer_video(prompt, duree, format_video)
+    try:
+        resultat = generer_video(prompt, duree, format_video)
 
-    if "error" in resultat:
-        return jsonify(resultat), 400
+        if not isinstance(resultat, dict):
+            app.logger.error("Réponse invalide du moteur vidéo.")
+            return jsonify({"error": "Réponse invalide du moteur vidéo."}), 502
 
-    return jsonify(resultat)
+        if "error" in resultat:
+            return jsonify(resultat), 400
+
+        return jsonify(resultat)
+
+    except Exception:
+        app.logger.exception("Erreur pendant la génération vidéo")
+        return jsonify({
+            "error": "Une erreur est survenue pendant la génération vidéo."
+        }), 500
+
 
 @app.route("/nouveau")
 def nouveau():

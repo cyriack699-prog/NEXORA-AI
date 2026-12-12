@@ -4,7 +4,7 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NEXORA AI — Premium</title>
+<title>Astro AI</title>
 
 
 <style>
@@ -176,7 +176,7 @@ transform:translateY(-2px);
 #menu-ajout button:hover{background:var(--message)}
 .note{padding:0 10px 12px;color:var(--secondaire);text-align:center;font-size:11px}
 
-/* PARAMETRES NEXORA AI */
+/* PARAMETRES Astro AI */
 #settings{
     display:none;
     position:fixed;
@@ -918,7 +918,7 @@ html,body{max-width:100%;overflow-x:hidden;background:var(--fond)}
 .send{background:#A7B99C!important;color:#20251F!important}
 @media(max-width:650px){.welcome{padding:25px 16px}.welcome h1{font-size:clamp(27px,7vw,38px)}}
 
-/* ===== NEXORA AI — DESIGN PREMIUM ===== */
+/* ===== Astro AI — DESIGN PREMIUM ===== */
 
 :root {
     --fond: #f7f7f5;
@@ -1479,7 +1479,7 @@ body {
 
 
 /* =====================================
-   NEXORA AI — HISTORIQUE STYLE CHATGPT
+   Astro AI — HISTORIQUE STYLE CHATGPT
 ===================================== */
 
 .sidebar {
@@ -1990,23 +1990,144 @@ body {
 }
 </style>
 
+
+<style id="astro-animations">
+/* TETE D'ASTRO PENDANT LA REFLEXION */
+.nexora-thinking-symbol {
+    width: 42px !important;
+    height: 42px !important;
+    flex: 0 0 42px !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    animation: none !important;
+    filter: none !important;
+}
+.nexora-thinking-symbol::before {
+    content: none !important;
+    display: none !important;
+}
+.nexora-thinking-symbol img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    animation: astroThinking 1.8s ease-in-out infinite;
+    transform-origin: center bottom;
+}
+.nexora-thinking-label {
+    animation: none !important;
+}
+@keyframes astroThinking {
+    0%, 100% { transform: translateY(0) rotate(-2deg) scale(.97); }
+    50% { transform: translateY(-3px) rotate(2deg) scale(1.03); }
+}
+
+/* TETE DEVANT LE TEXTE PENDANT LA REPONSE */
+#chat .message.bot.astro-reponse-en-cours,
+#chat .message.bot.astro-reponse-terminee {
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 9px !important;
+}
+.astro-stream-logo {
+    display: block;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    object-fit: contain;
+    animation: astroRollAlong .65s ease-in-out infinite;
+    transform-origin: center;
+}
+.reponse-progressive {
+    flex: 1;
+    min-width: 0;
+}
+@keyframes astroRollAlong {
+    0%, 100% { transform: translateX(0) rotate(-8deg); }
+    50% { transform: translateX(3px) rotate(8deg); }
+}
+
+/* IMMOBILE A LA FIN */
+.astro-reponse-terminee .astro-stream-logo {
+    animation: none !important;
+    transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nexora-thinking-symbol img,
+    .astro-stream-logo {
+        animation: none !important;
+    }
+}
+</style>
+
+
+<style id="astro-logo-final">
+/* Logo officiel Astro : image conservee sans filtre ni transformation */
+.welcome .orb.astro-logo-html-direct {
+    width: 104px !important;
+    height: 104px !important;
+    min-width: 104px !important;
+    min-height: 104px !important;
+    margin: 0 auto 22px !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+}
+
+.welcome .astro-welcome-logo {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    filter: none !important;
+    opacity: 1 !important;
+}
+
+.welcome .orb.astro-logo-html-direct::before,
+.welcome .orb.astro-logo-html-direct::after {
+    content: none !important;
+    display: none !important;
+}
+
+@media (max-width: 700px) {
+    .welcome .orb.astro-logo-html-direct {
+        width: 96px !important;
+        height: 96px !important;
+        min-width: 96px !important;
+        min-height: 96px !important;
+    }
+}
+</style>
+
 </head>
 
-<body>
+<body class="dark-theme">
 
 
 <aside class="sidebar" id="sidebar">
 
     <div class="sidebar-top">
         <div class="logo">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="NEXORA">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Astro">
 <rect x="1" y="1" width="46" height="46" rx="13" fill="#111318"/>
 <path d="M24 3 L5 14 L5 24" fill="none" stroke="#F28C28" stroke-width="2.5" stroke-linejoin="round"/>
 <path d="M5 24 L5 34 L24 45 L43 34" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
 <path d="M43 34 L43 14 L24 3" fill="none" stroke="#009A44" stroke-width="2.5" stroke-linejoin="round"/>
 <path d="M14 33 V15 L34 33 V15" fill="none" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
-            <span>NEXORA <small>AI</small></span>
+            <span>ASTRO <small>AI</small></span>
         </div>
         <div class="sidebar-subtitle">TON ESPACE INTELLIGENT</div>
     </div>
@@ -2054,7 +2175,7 @@ body {
         </button>
 
         <div class="profile-card">
-            <div class="profile-avatar" style="background:transparent;padding:0;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="100%" height="100%" role="img" aria-label="NEXORA">
+            <div class="profile-avatar" style="background:transparent;padding:0;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="100%" height="100%" role="img" aria-label="Astro">
 <rect x="1" y="1" width="46" height="46" rx="13" fill="#111318"/>
 <path d="M24 3 L5 14 L5 24" fill="none" stroke="#F28C28" stroke-width="2.5" stroke-linejoin="round"/>
 <path d="M5 24 L5 34 L24 45 L43 34" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
@@ -2062,7 +2183,7 @@ body {
 <path d="M14 33 V15 L34 33 V15" fill="none" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></div>
             <div class="profile-info">
-                <strong>NEXORA</strong>
+                <strong>ASTRO</strong>
                 <small>Assistant IA personnel</small>
             </div>
         </div>
@@ -2080,18 +2201,19 @@ body {
 <button class="menu" onclick="menuMobile()" aria-label="Ouvrir le menu">
 <svg class="ico" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
 </button>
+<button id="theme-toggle" type="button" onclick="changerTheme()" aria-label="Activer le thème clair" title="Changer le thème">☀️</button>
 </header>
 
 <div id="chat">
 <div class="welcome" id="welcome">
-<div class="orb" style="background:transparent;box-shadow:none;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="100%" height="100%" role="img" aria-label="NEXORA">
-<rect x="1" y="1" width="46" height="46" rx="13" fill="#111318"/>
-<path d="M24 3 L5 14 L5 24" fill="none" stroke="#F28C28" stroke-width="2.5" stroke-linejoin="round"/>
-<path d="M5 24 L5 34 L24 45 L43 34" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
-<path d="M43 34 L43 14 L24 3" fill="none" stroke="#009A44" stroke-width="2.5" stroke-linejoin="round"/>
-<path d="M14 33 V15 L34 33 V15" fill="none" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></div>
-<h1>Bienvenue sur NEXORA</h1>
+
+<div class="orb astro-logo-html-direct">
+    <img class="astro-welcome-logo"
+         src="/static/images/astro-tete.png"
+         alt="Astro">
+</div>
+
+<h1>Bienvenue sur Astro</h1>
 <p>Ton intelligence artificielle personnelle.<br>
 Que souhaites-tu découvrir aujourd'hui ?</p>
 
@@ -2117,7 +2239,7 @@ hidden onchange="envoyerFichier(this)">
 <button type="button" onclick="document.getElementById('camera-input').click()"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10H2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="3"/></svg> Appareil photo</button>
 <button type="button" onclick="document.getElementById('gallery-input').click()"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg> Galerie</button>
 <button type="button" onclick="document.getElementById('file-input').click()"><svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg> PDF / Excel</button>
-<div class="menu-separator">OUTILS NEXORA</div>
+<div class="menu-separator">OUTILS ASTRO</div>
 <button type="button" onclick="fermerMenuEtProposer('Explique-moi quelque chose de nouveau')">✧　Apprendre quelque chose</button>
 <button type="button" onclick="activerModeDeveloppeur()">💻　Mode développeur</button>
 <button type="button" onclick="fermerMenuEtProposer('Donne-moi une idée de projet')">✳　Trouver une idée</button>
@@ -2132,14 +2254,14 @@ hidden onchange="envoyerFichier(this)">
 <img id="image-apercu" alt="Aperçu de la photo">
 <button type="button" id="retirer-photo" onclick="retirerPhoto()" aria-label="Annuler la photo">×</button>
 </div>
-<textarea id="question" placeholder="Écris à NEXORA AI..." rows="1"></textarea>
+<textarea id="question" placeholder="Écris à Astro..." rows="1"></textarea>
 </div>
 
 <button type="button" id="bouton-vocal" onclick="basculerVocal()" title="Mode vocal"><svg class="ico" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg></button>
 <button class="send" id="bouton" onclick="envoyer()" aria-label="Envoyer"><svg class="ico send-icon" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
 </div>
 
-<div class="note">NEXORA AI peut parfois faire des erreurs. Vérifie les informations importantes.</div>
+<div class="note">Astro peut parfois faire des erreurs. Vérifie les informations importantes.</div>
 </main>
 
 <div id="settings">
@@ -2152,7 +2274,7 @@ hidden onchange="envoyerFichier(this)">
 </div>
 
 <div class="nexora-profile">
-    <div class="nexora-avatar"><div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="100%" height="100%" role="img" aria-label="NEXORA">
+    <div class="nexora-avatar"><div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="100%" height="100%" role="img" aria-label="Astro">
 <rect x="1" y="1" width="46" height="46" rx="13" fill="#111318"/>
 <path d="M24 3 L5 14 L5 24" fill="none" stroke="#F28C28" stroke-width="2.5" stroke-linejoin="round"/>
 <path d="M5 24 L5 34 L24 45 L43 34" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
@@ -2160,7 +2282,7 @@ hidden onchange="envoyerFichier(this)">
 <path d="M14 33 V15 L34 33 V15" fill="none" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></div><span class="avatar-edit">✎</span>
     </div>
-    <h2>NEXORA AI</h2>
+    <h2>ASTRO AI</h2>
     <p>Votre intelligence, votre univers.</p>
 </div>
 
@@ -2176,7 +2298,7 @@ hidden onchange="envoyerFichier(this)">
 
 <nav class="settings-nav">
 
-    <div class="settings-group-title">MON NEXORA</div>
+    <div class="settings-group-title">MON ASTRO</div>
 
     <button class="settings-tab"
     onclick="changerSection('personnalisation',this)">
@@ -2215,7 +2337,7 @@ hidden onchange="envoyerFichier(this)">
     <button class="settings-tab"
     onclick="changerSection('apropos',this)">
         <span class="settings-icon">ⓘ</span>
-        <span>À propos de NEXORA</span><b>›</b>
+        <span>À propos d'Astro</span><b>›</b>
     </button>
 
 </nav>
@@ -2235,7 +2357,7 @@ hidden onchange="envoyerFichier(this)">
 
             <section class="settings-section" id="section-intelligence">
                 <h3>Intelligence</h3>
-                <p class="settings-description">Configure le comportement de NEXORA AI.</p>
+                <p class="settings-description">Configure le comportement d'Astro AI.</p>
 
                 <div class="settings-card" style="display:block">
                     <label for="nexora-longueur">Longueur des réponses</label>
@@ -2267,7 +2389,7 @@ hidden onchange="envoyerFichier(this)">
 
             <section class="settings-section" id="section-apparence">
                 <h3>Apparence</h3>
-                <p class="settings-description">Choisis l'apparence de NEXORA AI.</p>
+                <p class="settings-description">Choisis l'apparence d'Astro AI.</p>
                 <div class="settings-card">
                     <span>Thème clair ou sombre</span>
                     <button id="theme-settings-button" onclick="changerTheme()">🌙 Activer le mode sombre</button>
@@ -2279,7 +2401,7 @@ hidden onchange="envoyerFichier(this)">
                 <p class="settings-description">Les préférences de ton assistant.</p>
                 <div class="settings-card">
                     <span>Assistant</span>
-                    <strong>NEXORA AI</strong>
+                    <strong>ASTRO AI</strong>
                 </div>
             </section>
 
@@ -2297,7 +2419,7 @@ hidden onchange="envoyerFichier(this)">
                 <p class="settings-description">Informations sur l'application.</p>
                 <div class="settings-card">
                     <span>Application</span>
-                    <strong>NEXORA AI — Version 1.0</strong>
+                    <strong>ASTRO AI — Version 1.0</strong>
                 </div>
             </section>
         </div>
@@ -2330,7 +2452,7 @@ function activerModeDeveloppeur(){
 
     if(modeDeveloppeur){
         modeDeveloppeur = false;
-        input.placeholder = "Écris à NEXORA AI...";
+        input.placeholder = "Écris à Astro...";
         afficherMessage("💬 Mode développeur désactivé. Tu es revenu au chat normal.", "bot");
         input.focus();
         return;
@@ -2406,7 +2528,7 @@ function correspondRecherche(item){
 
 function ouvrirRaccourci(nom){
     menuMobileFermer();
-    alert(nom + " sera disponible dans une prochaine version de NEXORA AI.");
+    alert(nom + " sera disponible dans une prochaine version de Astro AI.");
 }
 
 
@@ -2536,31 +2658,43 @@ function sauvegarder(){
     afficherHistorique();
 }
 
-function changerTheme(){
-    const sombre = !document.body.classList.contains("dark-theme");
-    document.body.classList.toggle("dark-theme", sombre);
-    localStorage.setItem("nexora_theme", sombre ? "sombre" : "clair");
+function lireThemeEnregistre(){
+    try { return localStorage.getItem("nexora_theme"); }
+    catch (erreur) { return null; }
+}
 
+function enregistrerTheme(theme){
+    try { localStorage.setItem("nexora_theme", theme); }
+    catch (erreur) { console.warn("Préférence de thème non enregistrée.", erreur); }
+}
+
+function mettreAJourBoutonsTheme(sombre){
     const bouton = document.getElementById("theme-toggle");
-    if(bouton) bouton.textContent = sombre ? "☀️" : "🌙";
-
+    if(bouton){
+        bouton.textContent = sombre ? "☀️" : "🌙";
+        bouton.setAttribute("aria-label", sombre ? "Activer le thème clair" : "Activer le thème sombre");
+        bouton.setAttribute("title", sombre ? "Activer le thème clair" : "Activer le thème sombre");
+    }
     const boutonParametres = document.getElementById("theme-settings-button");
-    if(boutonParametres) {
+    if(boutonParametres){
         boutonParametres.textContent = sombre ? "☀️ Activer le mode clair" : "🌙 Activer le mode sombre";
     }
 }
 
-function initialiserTheme(){
-    const sombre = localStorage.getItem("nexora_theme") === "sombre";
+function changerTheme(){
+    const sombre = !document.body.classList.contains("dark-theme");
     document.body.classList.toggle("dark-theme", sombre);
+    document.body.classList.toggle("light-theme", !sombre);
+    enregistrerTheme(sombre ? "sombre" : "clair");
+    mettreAJourBoutonsTheme(sombre);
+}
 
-    const bouton = document.getElementById("theme-toggle");
-    if(bouton) bouton.textContent = sombre ? "☀️" : "🌙";
-
-    const boutonParametres = document.getElementById("theme-settings-button");
-    if(boutonParametres) {
-        boutonParametres.textContent = sombre ? "☀️ Activer le mode clair" : "🌙 Activer le mode sombre";
-    }
+function initialiserTheme(){
+    // Le mode sombre est le défaut si aucune préférence n'a encore été choisie.
+    const sombre = lireThemeEnregistre() !== "clair";
+    document.body.classList.toggle("dark-theme", sombre);
+    document.body.classList.toggle("light-theme", !sombre);
+    mettreAJourBoutonsTheme(sombre);
 }
 
 initialiserTheme();
@@ -2577,8 +2711,12 @@ discussion=[];
 discussionActiveId=null;
 chat.innerHTML=`
 <div class="welcome" id="welcome">
-<div class="orb"><svg viewBox="0 0 100 100"><path d="M25 75V25L75 75V25" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"/></svg></div>
-<h1>Bienvenue sur NEXORA</h1>
+<div class="orb astro-logo-html-direct">
+    <img class="astro-welcome-logo"
+         src="/static/images/astro-tete.png"
+         alt="Astro">
+</div>
+<h1>Bienvenue sur Astro</h1>
 <p>Ton intelligence artificielle personnelle.<br>Que souhaites-tu découvrir aujourd'hui ?</p>
 
 </div>`;
@@ -2649,7 +2787,10 @@ function afficherAttente(texte){
 
     const symbole = document.createElement("span");
     symbole.className = "nexora-thinking-symbol";
-    symbole.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M25 75V25L75 75V25" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const logo = document.createElement("img");
+    logo.src = "/static/images/astro-tete.png";
+    logo.alt = "Astro";
+    symbole.appendChild(logo);
 
     const label = document.createElement("span");
     label.className = "nexora-thinking-label";
@@ -2662,8 +2803,15 @@ function afficherAttente(texte){
 
 
 async function afficherTexteProgressif(element, texte){
-    // Supprimer entièrement le message "NEXORA réfléchit"
     element.replaceChildren();
+    element.classList.remove("nexora-thinking-message");
+    element.classList.add("astro-reponse-en-cours");
+
+    const logo = document.createElement("img");
+    logo.src = "/static/images/astro-tete.png";
+    logo.alt = "Astro";
+    logo.className = "astro-stream-logo";
+    element.appendChild(logo);
 
     const sortie = document.createElement("div");
     sortie.className = "reponse-progressive";
@@ -2685,9 +2833,10 @@ async function afficherTexteProgressif(element, texte){
     }
 
     rendreMarkdown(sortie, texte);
+    element.classList.remove("astro-reponse-en-cours");
+    element.classList.add("astro-reponse-terminee");
     chat.scrollTop = chat.scrollHeight;
 }
-
 async function envoyer(){
 const texte=input.value.trim();
 const bouton=document.getElementById("bouton");
@@ -2710,7 +2859,7 @@ input.value="";
 input.style.height="auto";
 
 const attente=afficherAttente(
-    modeDeveloppeur ? "NEXORA prépare ton projet..." : "NEXORA réfléchit"
+    modeDeveloppeur ? "Astro prépare ton projet..." : "Astro réfléchit..."
 );
 
 bouton.disabled=true;
@@ -2738,7 +2887,7 @@ if(modeDeveloppeur){
     attente.appendChild(titre);
 
     const description=document.createElement("p");
-    description.textContent=donnees.description || "Projet généré par NEXORA AI.";
+    description.textContent=donnees.description || "Projet généré par Astro AI.";
     attente.appendChild(description);
 
     const identifiant=document.createElement("p");
@@ -2773,7 +2922,7 @@ if(modeDeveloppeur){
     boutonZip.textContent="📦 Télécharger mon projet";
     boutonZip.className="download-image";
     boutonZip.href="/developer/download/"+encodeURIComponent(donnees.project_id);
-    boutonZip.download="NEXORA-"+donnees.project_id+".zip";
+    boutonZip.download="Astro-"+donnees.project_id+".zip";
     boutonZip.style.display="inline-flex";
     boutonZip.style.alignItems="center";
     boutonZip.style.gap="10px";
@@ -2822,13 +2971,13 @@ if(modeDeveloppeur){
         const img=document.createElement("img");
         img.src=donnees.image;
         img.className="image-generee";
-        img.alt="Image générée par NEXORA AI";
+        img.alt="Image générée par Astro AI";
         img.style.cursor="zoom-in";
         img.onclick=()=>window.open(img.src,"_blank");
 
         const telecharger=document.createElement("a");
         telecharger.href=donnees.image;
-        telecharger.download="NEXORA-image.jpg";
+        telecharger.download="Astro-image.jpg";
         telecharger.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg><span>Télécharger</span>';
         telecharger.className="download-image";
 
@@ -2852,9 +3001,9 @@ if(modeDeveloppeur){
 }catch(e){
 
     attente.textContent=e.message ||
-        "Erreur de communication avec NEXORA AI.";
+        "Erreur de communication avec Astro AI.";
 
-    console.error("Erreur NEXORA :",e);
+    console.error("Erreur Astro :",e);
 
 }
 
@@ -2863,7 +3012,7 @@ chat.scrollTop=chat.scrollHeight;
 }
 
 
-/* ===== MODE VOCAL NEXORA AI ===== */
+/* ===== MODE VOCAL Astro AI ===== */
 let modeVocalActif = false;
 let reconnaissanceVocale = null;
 let vocalEnCours = false;
@@ -3026,7 +3175,7 @@ async function envoyerPhotoEnAttente(){
     input.value="";
     input.style.height="auto";
 
-    const attente = afficherAttente("NEXORA analyse ta photo");
+    const attente = afficherAttente("Astro analyse ta photo");
     bouton.disabled=true;
 
     try{
@@ -3088,7 +3237,7 @@ async function envoyerFichier(champ){
     afficherMessage("📎 Fichier envoyé : " + fichier.name, "user");
 
     input.value="";
-    const attente = afficherAttente("NEXORA lit ton document");
+    const attente = afficherAttente("Astro lit ton document");
     bouton.disabled=true;
 
     try{
@@ -3783,7 +3932,6 @@ button {
 }
 
 </style>
-\n
 <style id="nexora-settings-navigation-fix">
 @media(max-width:699px){
     #settings .settings-content{
@@ -3909,7 +4057,7 @@ function ouvrirCreateurVideo(){
     <div id="nexora-video-modal">
       <div id="nexora-video-card">
         <h2>🎬 Créer une vidéo</h2>
-        <p>Transforme ton idée en vidéo avec NEXORA AI.</p>
+        <p>Transforme ton idée en vidéo avec Astro AI.</p>
 
         <label for="nexora-video-prompt">Décris la vidéo souhaitée</label>
         <textarea id="nexora-video-prompt" maxlength="1000"
@@ -3984,7 +4132,7 @@ async function lancerCreationVideo(){
 
         const lien=document.createElement('a');
         lien.href=donnees.video;
-        lien.download='NEXORA-video.mp4';
+        lien.download='Astro-video.mp4';
         lien.textContent='↓ Télécharger la vidéo MP4';
 
         result.append(video,lien);
@@ -4079,24 +4227,6 @@ body, .sidebar, header, .main, .settings-panel {
 </style>
 
 
-<style id="nexora-orb-black-fix">
-.welcome .orb {
-    background: #050505 !important;
-    color: #C8CDD2 !important;
-    box-shadow: none !important;
-    border: 1px solid #242424 !important;
-    filter: none !important;
-}
-.welcome .orb svg {
-    background: transparent !important;
-}
-.welcome .orb svg path {
-    stroke: #C8CDD2 !important;
-}
-</style>
-
-</body>
-</html>
 
 
 
@@ -5277,3 +5407,1043 @@ body {
 }
 
 </style>
+
+<style>
+
+/* NEXORA — THEME CLAIR FONCTIONNEL + ACCESSIBILITE */
+body.light-theme {
+    color-scheme: light;
+    --fond:#f4f6fa !important;
+    --panneau:#ffffff !important;
+    --texte:#202536 !important;
+    --secondaire:#687187 !important;
+    --bordure:#dfe4ee !important;
+    --accent:#5367c9 !important;
+    --bleu:#347fc5 !important;
+    --message:#e9eef7 !important;
+    --ombre:0 10px 30px rgba(35,45,75,.08) !important;
+    background:var(--fond) !important;
+    color:var(--texte) !important;
+}
+body.light-theme .sidebar,
+body.light-theme .main,
+body.light-theme header,
+body.light-theme #chat,
+body.light-theme .bottom,
+body.light-theme #historique {
+    background-color:var(--fond) !important;
+    color:var(--texte) !important;
+}
+body.light-theme .sidebar,
+body.light-theme .bottom,
+body.light-theme header { border-color:var(--bordure) !important; }
+body.light-theme .profile-card,
+body.light-theme .sidebar-search,
+body.light-theme .suggestion,
+body.light-theme .history-item,
+body.light-theme .settings-card,
+body.light-theme .settings-nav,
+body.light-theme .settings-content,
+body.light-theme .settings-section,
+body.light-theme .settings-tab,
+body.light-theme .nexora-search,
+body.light-theme input,
+body.light-theme textarea,
+body.light-theme select {
+    background:var(--panneau) !important;
+    background-color:var(--panneau) !important;
+    color:var(--texte) !important;
+    border-color:var(--bordure) !important;
+}
+body.light-theme .settings-panel,
+body.light-theme #settings,
+body.light-theme #settings .settings-panel {
+    background:var(--panneau) !important;
+    background-color:var(--panneau) !important;
+    color:var(--texte) !important;
+    border-color:var(--bordure) !important;
+}
+body.light-theme #settings *,
+body.light-theme .settings-panel *,
+body.light-theme .settings-content *,
+body.light-theme .settings-nav * {
+    color:var(--texte) !important;
+}
+body.light-theme .welcome h1,
+body.light-theme .settings-title,
+body.light-theme .settings-section h3,
+body.light-theme .profile-info strong,
+body.light-theme .sidebar-link,
+body.light-theme .bottom button,
+body.light-theme .history-item,
+body.light-theme .message.bot { color:var(--texte) !important; }
+body.light-theme .welcome p,
+body.light-theme .settings-description,
+body.light-theme .profile-info small,
+body.light-theme .sidebar-subtitle,
+body.light-theme .sidebar-label,
+body.light-theme .history-heading { color:var(--secondaire) !important; }
+body.light-theme .sidebar-link:hover,
+body.light-theme .history-item:hover,
+body.light-theme .suggestion:hover,
+body.light-theme .bottom button:hover,
+body.light-theme .settings-tab:hover { background:var(--message) !important; }
+body.light-theme #theme-toggle,
+body.light-theme .menu,
+body.light-theme .settings-close {
+    background:var(--panneau) !important;
+    color:var(--texte) !important;
+    border:1px solid var(--bordure) !important;
+}
+body.light-theme .download-image {
+    background:#eef2f9 !important;
+    color:var(--texte) !important;
+    border-color:var(--bordure) !important;
+}
+body.light-theme .typing-indicator span { background:#64748b !important; }
+body.light-theme #zone { background:var(--panneau) !important; border-color:var(--bordure) !important; }
+body.light-theme #zone textarea { background:transparent !important; color:var(--texte) !important; }
+body.light-theme .welcome .orb { background:#ffffff !important; border-color:var(--bordure) !important; }
+body.light-theme button:focus-visible,
+body.light-theme a:focus-visible,
+body.light-theme input:focus-visible,
+body.light-theme textarea:focus-visible,
+body.dark-theme button:focus-visible,
+body.dark-theme a:focus-visible,
+body.dark-theme input:focus-visible,
+body.dark-theme textarea:focus-visible {
+    outline:2px solid var(--bleu) !important;
+    outline-offset:3px !important;
+}
+#theme-toggle { flex:0 0 auto; min-width:44px; min-height:42px; margin-left:auto; font-size:17px; }
+@media (max-width:700px) {
+    header { gap:10px; }
+    #theme-toggle { margin-left:auto; min-width:42px; min-height:42px; padding:8px 10px; }
+}
+
+</style>
+
+
+<style id="astro-interface-simple">
+/* ASTRO — INTERFACE SIMPLE */
+
+:root {
+    --fond: #ffffff;
+    --panneau: #f7f7f8;
+    --texte: #222222;
+    --secondaire: #737373;
+    --bordure: #e5e5e5;
+    --accent: #555555;
+    --bleu: #555555;
+    --message: #f1f1f1;
+}
+
+body.dark-theme {
+    --fond: #212121;
+    --panneau: #2f2f2f;
+    --texte: #f5f5f5;
+    --secondaire: #a1a1aa;
+    --bordure: #414141;
+    --accent: #d4d4d4;
+    --bleu: #d4d4d4;
+    --message: #303030;
+}
+
+body,
+body.light-theme,
+body.dark-theme {
+    background: var(--fond) !important;
+    color: var(--texte) !important;
+}
+
+.sidebar,
+header,
+.main,
+#chat,
+#settings,
+.settings-panel {
+    background: var(--fond) !important;
+    color: var(--texte) !important;
+    border-color: var(--bordure) !important;
+    box-shadow: none !important;
+}
+
+.sidebar {
+    background: var(--panneau) !important;
+}
+
+.sidebar *,
+header *,
+#chat *,
+#settings * {
+    box-shadow: none;
+}
+
+.logo,
+.profile-card,
+.sidebar-links,
+.history-heading,
+.note {
+    color: var(--secondaire) !important;
+}
+
+.logo svg,
+.profile-avatar svg,
+.welcome .orb svg {
+    display: none !important;
+}
+
+.logo {
+    display: flex !important;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo::before {
+    content: "";
+    display: inline-block;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    background: url("/static/images/astro-tete.png") center / contain no-repeat;
+}
+
+.profile-avatar {
+    position: relative;
+    overflow: hidden;
+}
+
+.profile-avatar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("/static/images/astro-tete.png") center / contain no-repeat;
+}
+
+.welcome .orb {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+
+
+.welcome h1 {
+    color: var(--texte) !important;
+    background: none !important;
+    -webkit-text-fill-color: var(--texte) !important;
+}
+
+.welcome p,
+.note,
+.history-heading,
+.sidebar small {
+    color: var(--secondaire) !important;
+}
+
+.message.user {
+    background: var(--message) !important;
+    color: var(--texte) !important;
+    border: 1px solid var(--bordure) !important;
+}
+
+.message,
+.input-box,
+#zone,
+#question,
+textarea,
+input {
+    color: var(--texte) !important;
+    border-color: var(--bordure) !important;
+}
+
+#zone {
+    background: var(--fond) !important;
+    box-shadow: none !important;
+}
+
+.input-box {
+    background: var(--panneau) !important;
+    border: 1px solid var(--bordure) !important;
+    border-radius: 24px !important;
+}
+
+#question,
+#zone textarea {
+    background: transparent !important;
+}
+
+#question::placeholder,
+textarea::placeholder {
+    color: var(--secondaire) !important;
+}
+
+button,
+.sidebar button,
+#theme-toggle {
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+
+.new,
+.send,
+#bouton,
+.sidebar-new-chat {
+    background: #e5e5e5 !important;
+    color: #222222 !important;
+    border: 1px solid #d5d5d5 !important;
+    background-image: none !important;
+}
+
+body.dark-theme .new,
+body.dark-theme .send,
+body.dark-theme #bouton,
+body.dark-theme .sidebar-new-chat {
+    background: #404040 !important;
+    color: #ffffff !important;
+    border-color: #505050 !important;
+}
+
+button:hover {
+    filter: none !important;
+}
+
+#menu-ajout,
+.settings-panel,
+#settings .settings-section {
+    background: var(--panneau) !important;
+    color: var(--texte) !important;
+    border-color: var(--bordure) !important;
+}
+
+a {
+    color: var(--texte);
+}
+
+@media (max-width: 700px) {
+    .sidebar {
+        background: var(--panneau) !important;
+    }
+
+    #zone {
+        background: var(--fond) !important;
+    }
+
+    .input-box {
+        border-radius: 22px !important;
+    }
+}
+</style>
+
+
+<style id="astro-correctif-interface">
+/* ASTRO — CORRECTIF LOGOS ET PARAMETRES */
+
+/* Logo officiel dans les paramètres */
+#settings .nexora-avatar {
+    position: relative !important;
+    overflow: hidden !important;
+    background: transparent !important;
+    border: 1px solid var(--bordure) !important;
+    box-shadow: none !important;
+}
+
+#settings .nexora-avatar > div {
+    display: none !important;
+}
+
+#settings .nexora-avatar svg {
+    display: none !important;
+}
+
+#settings .nexora-avatar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("/static/images/astro-tete.png");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+}
+
+/* Fenêtre des paramètres */
+#settings {
+    background: var(--fond) !important;
+    color: var(--texte) !important;
+}
+
+#settings .settings-panel {
+    background: var(--fond) !important;
+    color: var(--texte) !important;
+    border: 1px solid var(--bordure) !important;
+    box-shadow: none !important;
+    max-height: calc(100dvh - 20px) !important;
+    overflow-y: auto !important;
+}
+
+#settings .settings-header,
+#settings .nexora-profile,
+#settings .nexora-search,
+#settings .settings-nav,
+#settings .settings-content,
+#settings .settings-section,
+#settings .settings-card {
+    background: var(--panneau) !important;
+    color: var(--texte) !important;
+    border-color: var(--bordure) !important;
+    box-shadow: none !important;
+}
+
+#settings .settings-title,
+#settings h2,
+#settings h3,
+#settings strong,
+#settings label,
+#settings span,
+#settings p,
+#settings button {
+    color: var(--texte) !important;
+    text-shadow: none !important;
+}
+
+#settings .settings-description,
+#settings .nexora-profile p {
+    color: var(--secondaire) !important;
+}
+
+#settings input,
+#settings select {
+    background: var(--fond) !important;
+    color: var(--texte) !important;
+    border: 1px solid var(--bordure) !important;
+}
+
+#settings .settings-tab,
+#settings .settings-back,
+#settings .settings-close,
+#settings .settings-mobile-back {
+    background: transparent !important;
+    border-color: var(--bordure) !important;
+}
+
+#settings .settings-tab:hover,
+#settings .settings-card:hover {
+    background: var(--message) !important;
+}
+
+#settings button:focus-visible,
+#settings input:focus-visible,
+#settings select:focus-visible {
+    outline: 2px solid var(--accent) !important;
+    outline-offset: 2px !important;
+}
+
+/* Éviter les débordements sur téléphone */
+@media (max-width: 700px) {
+    #settings {
+        padding: 8px !important;
+    }
+
+    #settings .settings-panel {
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: calc(100dvh - 16px) !important;
+        border-radius: 16px !important;
+    }
+
+    #settings .settings-layout {
+        min-width: 0 !important;
+    }
+
+    #settings .settings-content {
+        min-width: 0 !important;
+    }
+}
+</style>
+
+
+<style id="astro-harmonisation-finale">
+/* ASTRO — HARMONISATION FINALE */
+
+/* Paramètres */
+#settings,
+#settings .settings-panel {
+    background:var(--fond) !important;
+    color:var(--texte) !important;
+}
+
+#settings .settings-header,
+#settings .nexora-profile,
+#settings .nexora-search,
+#settings .settings-nav,
+#settings .settings-content,
+#settings .settings-section,
+#settings .settings-card {
+    background:var(--panneau) !important;
+    color:var(--texte) !important;
+    border-color:var(--bordure) !important;
+    box-shadow:none !important;
+}
+
+/* Onglets */
+#settings .settings-tab {
+    background:var(--fond) !important;
+    color:var(--texte) !important;
+    border:1px solid var(--bordure) !important;
+    box-shadow:none !important;
+}
+
+#settings .settings-tab span,
+#settings .settings-tab span:not(.settings-icon) {
+    color:var(--texte) !important;
+}
+
+#settings .settings-tab.active {
+    background:var(--message) !important;
+    color:var(--texte) !important;
+    border:1px solid var(--accent) !important;
+    box-shadow:none !important;
+}
+
+/* Icônes des paramètres */
+#settings .settings-icon {
+    display:inline-flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    flex-shrink:0 !important;
+    background:var(--message) !important;
+    color:var(--texte) !important;
+    border:1px solid var(--bordure) !important;
+    opacity:1 !important;
+    text-shadow:none !important;
+}
+
+#settings .settings-tab.active .settings-icon {
+    background:var(--fond) !important;
+    color:var(--texte) !important;
+    border-color:var(--accent) !important;
+}
+
+/* Titres et descriptions */
+#settings .settings-title,
+#settings h2,
+#settings h3,
+#settings strong,
+#settings label,
+#settings span,
+#settings button {
+    color:var(--texte) !important;
+    text-shadow:none !important;
+}
+
+#settings p,
+#settings .settings-description,
+#settings .nexora-profile p {
+    color:var(--secondaire) !important;
+}
+
+/* Recherche */
+#settings .nexora-search,
+#settings input,
+#settings select {
+    background:var(--fond) !important;
+    color:var(--texte) !important;
+    border-color:var(--bordure) !important;
+}
+
+#settings input::placeholder {
+    color:var(--secondaire) !important;
+}
+
+/* Barre latérale */
+.sidebar {
+    background:var(--panneau) !important;
+    color:var(--texte) !important;
+    border-color:var(--bordure) !important;
+}
+
+.sidebar .sidebar-link,
+.sidebar .history-item,
+.sidebar .history-heading {
+    color:var(--texte) !important;
+}
+
+.sidebar .sidebar-link:hover,
+.sidebar .history-item:hover {
+    background:var(--message) !important;
+}
+
+.sidebar .sidebar-new-chat,
+.sidebar .bottom > button:not(.sidebar-new-chat) {
+    background:var(--message) !important;
+    color:var(--texte) !important;
+    border:1px solid var(--bordure) !important;
+    box-shadow:none !important;
+    text-shadow:none !important;
+}
+
+.sidebar .sidebar-new-chat *,
+.sidebar .bottom > button:not(.sidebar-new-chat) * {
+    color:var(--texte) !important;
+}
+
+/* Mode sombre */
+body.dark-theme #settings .settings-tab,
+body.dark-theme #settings .settings-card,
+body.dark-theme .sidebar .sidebar-new-chat,
+body.dark-theme .sidebar .bottom > button:not(.sidebar-new-chat) {
+    background:var(--panneau) !important;
+    color:var(--texte) !important;
+}
+
+body.dark-theme #settings .settings-tab.active {
+    background:var(--message) !important;
+}
+
+/* Mode clair */
+body.light-theme #settings .settings-tab,
+body.light-theme #settings .settings-card,
+body.light-theme .sidebar .sidebar-new-chat,
+body.light-theme .sidebar .bottom > button:not(.sidebar-new-chat) {
+    background:var(--panneau) !important;
+    color:var(--texte) !important;
+}
+
+body.light-theme #settings .settings-icon {
+    background:var(--message) !important;
+    color:var(--texte) !important;
+}
+
+/* Neutraliser les anciennes décorations */
+#settings .settings-tab,
+#settings .settings-icon,
+#settings .settings-card,
+.sidebar .sidebar-new-chat,
+.sidebar .bottom button {
+    box-shadow:none !important;
+    text-shadow:none !important;
+    background-image:none !important;
+}
+
+/* Téléphone */
+@media(max-width:700px) {
+    #settings .settings-panel {
+        max-width:100% !important;
+        width:100% !important;
+        overflow-y:auto !important;
+    }
+
+    #settings .settings-layout {
+        min-width:0 !important;
+    }
+
+    #settings .settings-nav {
+        min-width:0 !important;
+    }
+
+    #settings .settings-tab {
+        min-width:0 !important;
+    }
+
+    .sidebar {
+        max-width:90vw !important;
+    }
+}
+</style>
+
+
+<style id="astro-correction-saisie-logo">
+/* ASTRO — CORRECTION BARRE DE SAISIE ET LOGO */
+
+/* Supprimer le rectangle intérieur */
+#zone .input-box {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    min-width: 0 !important;
+}
+
+#zone .input-box:focus,
+#zone .input-box:focus-within {
+    background: transparent !important;
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+}
+
+/* Champ de texte sans cadre lumineux */
+#zone #question,
+#zone textarea,
+#zone #question:focus,
+#zone textarea:focus {
+    background: transparent !important;
+    border: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+    color: var(--texte) !important;
+    -webkit-appearance: none !important;
+}
+
+/* Cadre extérieur discret */
+#zone,
+#zone:focus-within {
+    background: var(--fond) !important;
+    border: 1px solid var(--bordure) !important;
+    box-shadow: none !important;
+}
+
+/* Logo officiel : présentation plus grande et sans décoration */
+.welcome .orb {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+
+
+/* Conserver le champ confortable sur téléphone */
+@media(max-width:700px) {
+    #zone {
+        gap: 8px !important;
+    }
+
+    #zone .input-box {
+        padding: 0 !important;
+    }
+
+    #zone #question {
+        min-width: 0 !important;
+        font-size: 16px !important;
+    }
+}
+</style>
+
+
+
+
+
+<style id="astro-theme-unifie-v1">
+
+/* ASTRO AI — IDENTITE VISUELLE UNIFIEE */
+
+/* Palette claire */
+:root {
+    --fond: #f7f8fa;
+    --panneau: #ffffff;
+    --texte: #222831;
+    --secondaire: #68717d;
+    --bordure: #e2e6eb;
+    --accent: #F28C28;
+    --bleu: #009A44;
+    --message: #eef2f0;
+    --ombre: 0 5px 20px rgba(0,0,0,.06);
+}
+
+/* Palette sombre */
+body.dark-theme {
+    --fond: #111318;
+    --panneau: #191d24;
+    --texte: #f4f5f7;
+    --secondaire: #a1a8b3;
+    --bordure: #2c333d;
+    --accent: #F28C28;
+    --bleu: #009A44;
+    --message: #202630;
+    --ombre: 0 5px 20px rgba(0,0,0,.20);
+}
+
+/* Application des thèmes */
+body,
+body.light-theme,
+body.dark-theme {
+    background: var(--fond) !important;
+    color: var(--texte) !important;
+}
+
+.sidebar,
+header,
+.main,
+#chat,
+#settings,
+#settings .settings-panel {
+    background-color: var(--fond) !important;
+    color: var(--texte) !important;
+    border-color: var(--bordure) !important;
+}
+
+/* Barre latérale */
+.sidebar {
+    background: var(--panneau) !important;
+}
+
+.sidebar .sidebar-link,
+.sidebar .history-item {
+    color: var(--texte) !important;
+}
+
+.sidebar .sidebar-link:hover,
+.sidebar .history-item:hover {
+    background: var(--message) !important;
+}
+
+/* Titres */
+.welcome h1 {
+    color: var(--texte) !important;
+    background: none !important;
+    -webkit-text-fill-color: var(--texte) !important;
+}
+
+/* Messages */
+.message.user {
+    background: var(--message) !important;
+    color: var(--texte) !important;
+    border: 1px solid var(--bordure) !important;
+    box-shadow: none !important;
+}
+
+/* Barre de saisie */
+#zone {
+    background: var(--panneau) !important;
+    border: 1px solid var(--bordure) !important;
+    border-radius: 22px !important;
+    box-shadow: none !important;
+}
+
+#zone .input-box {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    min-width: 0 !important;
+}
+
+#zone #question,
+#zone textarea {
+    background: transparent !important;
+    color: var(--texte) !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+#zone #question::placeholder,
+#zone textarea::placeholder {
+    color: var(--secondaire) !important;
+}
+
+/* Boutons principaux */
+.new,
+.send,
+#bouton,
+.sidebar-new-chat {
+    background: var(--accent) !important;
+    color: #ffffff !important;
+    border: 1px solid var(--accent) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+
+.new:hover,
+.send:hover:not(:disabled),
+#bouton:hover,
+.sidebar-new-chat:hover {
+    background: #dc7615 !important;
+    color: #ffffff !important;
+}
+
+/* Boutons secondaires */
+#theme-toggle,
+.menu,
+.settings-close {
+    background: var(--panneau) !important;
+    color: var(--texte) !important;
+    border: 1px solid var(--bordure) !important;
+    box-shadow: none !important;
+}
+
+/* Menus et paramètres */
+#menu-ajout,
+#settings .settings-header,
+#settings .settings-nav,
+#settings .settings-content,
+#settings .settings-section,
+#settings .settings-card,
+#settings .settings-tab {
+    background: var(--panneau) !important;
+    color: var(--texte) !important;
+    border-color: var(--bordure) !important;
+    box-shadow: none !important;
+}
+
+#settings .settings-tab.active {
+    border-color: var(--accent) !important;
+    background: var(--message) !important;
+}
+
+/* Textes secondaires */
+.welcome p,
+.note,
+.history-heading,
+.sidebar small,
+#settings .settings-description {
+    color: var(--secondaire) !important;
+}
+
+/* Focus et accessibilité */
+button:focus-visible,
+textarea:focus-visible,
+input:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--accent) !important;
+    outline-offset: 3px !important;
+}
+
+/* Conservation du responsive */
+@media (max-width: 700px) {
+    #zone {
+        width: calc(100% - 20px);
+        border-radius: 19px !important;
+    }
+
+    #zone .input-box {
+        min-width: 0 !important;
+    }
+
+    #zone #question {
+        font-size: 16px !important;
+    }
+}
+
+</style>
+
+
+<style id="astro-correctif-barre-logo-v2">
+
+/* ASTRO AI : barre de saisie parfaitement alignee */
+
+#zone {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    box-sizing: border-box !important;
+    width: calc(100% - 24px) !important;
+    max-width: 900px;
+    min-width: 0 !important;
+    gap: 10px !important;
+    padding: 10px 12px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    border-radius: 24px !important;
+}
+
+#zone .attach-wrap {
+    display: flex !important;
+    align-items: center !important;
+    flex: 0 0 48px !important;
+    min-width: 48px !important;
+}
+
+#zone .input-box {
+    display: flex !important;
+    align-items: center !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+#zone #question {
+    display: block !important;
+    flex: 1 1 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: 12px 4px !important;
+    line-height: 1.45 !important;
+    resize: none !important;
+}
+
+#zone .photo-btn,
+#zone #bouton-vocal,
+#zone #bouton {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 48px !important;
+    width: 48px !important;
+    min-width: 48px !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    box-sizing: border-box !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 15px !important;
+}
+
+#zone .photo-btn svg,
+#zone #bouton-vocal svg,
+#zone #bouton svg {
+    width: 23px !important;
+    height: 23px !important;
+    flex-shrink: 0 !important;
+}
+
+/* Logo : conteneur transparent en mode clair et sombre */
+
+.welcome .orb.astro-logo-html-direct,
+body.light-theme .welcome .orb,
+body.dark-theme .welcome .orb {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+.welcome .astro-welcome-logo {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+/* Ajustements pour les petits ecrans */
+
+@media (max-width: 700px) {
+    #zone {
+        width: calc(100% - 20px) !important;
+        gap: 7px !important;
+        padding: 9px !important;
+        border-radius: 22px !important;
+    }
+
+    #zone .attach-wrap {
+        flex-basis: 42px !important;
+        min-width: 42px !important;
+    }
+
+    #zone .photo-btn,
+    #zone #bouton-vocal,
+    #zone #bouton {
+        flex-basis: 42px !important;
+        width: 42px !important;
+        min-width: 42px !important;
+        height: 42px !important;
+        min-height: 42px !important;
+        border-radius: 13px !important;
+    }
+
+    #zone #question {
+        font-size: 16px !important;
+    }
+}
+
+</style>
+
+</body>
+</html>
+
+
+
+

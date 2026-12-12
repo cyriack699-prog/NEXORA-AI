@@ -2,6 +2,7 @@ import os
 import re
 import json
 import uuid
+import shutil
 import logging
 from pathlib import Path
 
@@ -210,8 +211,18 @@ def valider_fichiers(fichiers):
         if any(part.startswith(".") for part in chemin.split("/")):
             raise ValueError("Les fichiers cachés sont interdits.")
 
-        if chemin in chemins_vus:
-            raise ValueError("Deux fichiers portent le même nom.")
+        chemin_normalise = chemin.casefold()
+
+        for chemin_existant in chemins_vus:
+            existant = chemin_existant.casefold()
+
+            if (
+                chemin_normalise == existant
+                or chemin_normalise.startswith(existant + "/")
+                or existant.startswith(chemin_normalise + "/")
+            ):
+                raise ValueError("Chemins de fichiers incompatibles.")
+
 
         taille = len(contenu.encode("utf-8"))
 
@@ -254,6 +265,9 @@ def generer_projet(description):
             "error": "La description est trop longue."
         }
 
+    dossier = None
+    dossier_cree = False
+
     try:
         messages = [
             {
@@ -284,6 +298,7 @@ def generer_projet(description):
 
         dossier = PROJECTS_DIR / identifiant
         dossier.mkdir(parents=True, exist_ok=False)
+        dossier_cree = True
 
         for fichier in fichiers:
             destination = dossier / fichier["path"]
@@ -312,10 +327,13 @@ def generer_projet(description):
             ]
         }
 
-    except Exception as erreur:
+    except Exception:
         logging.exception("Erreur de génération de projet NEXORA")
+
+        if dossier_cree and dossier is not None:
+            shutil.rmtree(dossier, ignore_errors=True)
 
         return {
             "success": False,
-            "error": str(erreur)[:300]
+            "error": "Impossible de créer le projet. Réessaie."
         }
