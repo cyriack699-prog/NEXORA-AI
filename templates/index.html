@@ -2794,10 +2794,7 @@ function afficherAttente(texte){
 
     const symbole = document.createElement("span");
     symbole.className = "nexora-thinking-symbol";
-    const logo = document.createElement("img");
-    logo.src = "/static/images/astro-tete.png";
-    logo.alt = "Astro";
-    symbole.appendChild(logo);
+
 
     const label = document.createElement("span");
     label.className = "nexora-thinking-label";
@@ -2814,11 +2811,7 @@ async function afficherTexteProgressif(element, texte){
     element.classList.remove("nexora-thinking-message");
     element.classList.add("astro-reponse-en-cours");
 
-    const logo = document.createElement("img");
-    logo.src = "/static/images/astro-tete.png";
-    logo.alt = "Astro";
-    logo.className = "astro-stream-logo";
-    element.appendChild(logo);
+
 
     const sortie = document.createElement("div");
     sortie.className = "reponse-progressive";
