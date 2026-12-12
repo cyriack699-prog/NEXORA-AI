@@ -2,6 +2,7 @@ import os
 import logging
 import requests
 from dotenv import load_dotenv
+from astro_core import generer_texte, CloudflareSafetyError
 
 load_dotenv()
 
@@ -261,159 +262,54 @@ RÈGLES D'ADAPTATION :
         "content": message.strip()[:5000]
     })
 
-    # GROQ : moteur principal de NEXORA
-    if groq_key:
-        try:
-            reponse_groq = requests.post(
-                "https://api.groq.com/openai/v1/chat/completions",
-                headers={
-                    "Authorization": f"Bearer {groq_key}",
-                    "Content-Type": "application/json"
-                },
-                json={
-                    "model": os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
-                    "messages": messages,
-                    "max_completion_tokens": limites.get(longueur, 800),
-                    "reasoning_effort": "low",
-                    "include_reasoning": False
-                },
-                timeout=90
-            )
+    # ASTRO NEURAL CORE : orchestration centralisée des modèles.
+    mode_ia = parametres.get("mode_ia")
 
-            if not reponse_groq.ok:
-                logging.warning(
-                    "Groq a renvoyé HTTP %s",
-                    reponse_groq.status_code
-                )
-
-            if reponse_groq.ok:
-                resultat_groq = reponse_groq.json()
-                choix = resultat_groq.get("choices", [])
-                texte_groq = (
-                    choix[0].get("message", {}).get("content")
-                    if choix else None
-                )
-
-                if isinstance(texte_groq, str) and texte_groq.strip():
-                    return texte_groq.strip()
-
-        except (requests.RequestException, ValueError, TypeError) as erreur:
-            logging.warning(
-                "Groq indisponible : %s",
-                type(erreur).__name__
-            )
-
-    # SECOURS : Cloudflare si Groq est indisponible.
-    if not URL or not API_TOKEN:
-        return (
-            "Groq est momentanément indisponible et "
-            "le moteur de secours Cloudflare n'est pas configuré."
+    if mode_ia not in ("rapide", "collaboratif"):
+        mode_ia = (
+            "collaboratif"
+            if longueur == "detaillee" or len(message.strip()) > 500
+            else "rapide"
         )
-
-    donnees = {
-        "messages": messages,
-        "max_tokens": limites.get(longueur, 800),
-        "temperature": temperatures.get(creativite, 0.7)
-    }
 
     try:
-
-        reponse = requests.post(
-            URL,
-            headers={
-                "Authorization": f"Bearer {API_TOKEN}",
-                "Content-Type": "application/json"
-            },
-            json=donnees,
-            timeout=90
+        return generer_texte(
+            messages,
+            max_tokens=limites.get(longueur, 800),
+            temperature=temperatures.get(creativite, 0.7),
+            mode=mode_ia,
         )
 
-        if reponse.status_code == 401:
-            return "Erreur : le jeton Cloudflare n'est pas accepté."
+    except RuntimeError as erreur:
+        cause = erreur.__cause__
 
-        if reponse.status_code == 404:
-            return "Erreur : le modèle IA demandé est introuvable."
+        if isinstance(cause, CloudflareSafetyError):
+            return str(cause)
 
-        if reponse.status_code == 429:
-            polli_key = os.getenv("POLLINATIONS_API_KEY")
+        if isinstance(cause, requests.exceptions.Timeout):
+            return "Le serveur IA met trop de temps à répondre."
 
-            if not polli_key or os.getenv("NEXORA_ALLOW_PAID_POLLINATIONS") != "1":
-                return "Cloudflare est limité et Pollinations n'est pas configuré."
+        if isinstance(cause, requests.exceptions.ConnectionError):
+            return "Impossible de joindre le serveur IA. Vérifie Internet."
 
-            try:
-                secours = requests.post(
-                    "https://gen.pollinations.ai/v1/chat/completions",
-                    headers={
-                        "Authorization": f"Bearer {polli_key}",
-                        "Content-Type": "application/json"
-                    },
-                    json={
-                        "model": "openai/gpt-5.4-nano",
-                        "messages": messages,
-                        "max_tokens": limites.get(longueur, 1200)
-                    },
-                    timeout=90
-                )
+        if isinstance(cause, requests.exceptions.HTTPError):
+            statut = (
+                cause.response.status_code
+                if cause.response is not None
+                else None
+            )
 
-                secours.raise_for_status()
-                resultat_polli = secours.json()
-                choix = resultat_polli.get("choices", [])
-                texte = (
-                    choix[0].get("message", {}).get("content")
-                    if choix else None
-                )
+            if statut == 401:
+                return "Erreur : le jeton Cloudflare n'est pas accepté."
 
-                if isinstance(texte, str) and texte.strip():
-                    return texte.strip()
+            if statut == 404:
+                return "Erreur : le modèle IA demandé est introuvable."
 
-                return "Pollinations n'a pas fourni de réponse."
-
-            except requests.RequestException:
+            if statut == 429:
                 return "Cloudflare est limité et Pollinations est momentanément indisponible."
-            except (ValueError, KeyError, IndexError, TypeError):
-                return "Erreur lors de la réception de la réponse Pollinations."
 
-        try:
-            resultat = reponse.json()
-        except ValueError:
-            resultat = {}
-
-        if resultat.get("success") is False:
-            erreurs = resultat.get("errors", [])
-            codes = [
-                str(erreur.get("code", ""))
-                for erreur in erreurs
-                if isinstance(erreur, dict)
-            ]
-
-            if "8007" in codes:
-                return (
-                    "Cloudflare a bloqué ce message avec son filtre "
-                    "de sécurité. Essaie de reformuler ta demande."
-                )
-
-            return "Le service IA a refusé la requête. Réessaie."
-
-        reponse.raise_for_status()
-
-        texte = resultat.get("result", {}).get("response")
-
-        if not isinstance(texte, str) or not texte.strip():
-            return "L'IA n'a pas fourni de réponse. Réessaie."
-
-        return texte.strip()
-
-    except requests.exceptions.Timeout:
-        return "Le serveur IA met trop de temps à répondre."
-
-    except requests.exceptions.ConnectionError:
-        return "Impossible de joindre le serveur IA. Vérifie Internet."
-
-    except requests.exceptions.HTTPError:
-        return "Le service Cloudflare a rencontré une erreur."
-
-    except (ValueError, KeyError, TypeError):
-        return "La réponse reçue du service IA est invalide."
+        logging.warning("ASTRO NEURAL CORE indisponible : %s", type(erreur).__name__)
+        return "Les moteurs IA sont momentanément indisponibles. Réessaie."
 
     except Exception:
         logging.exception("Erreur inattendue dans repondre()")

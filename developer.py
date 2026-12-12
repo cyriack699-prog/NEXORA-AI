@@ -8,6 +8,7 @@ from pathlib import Path
 
 import requests
 from dotenv import load_dotenv
+from astro_core import generer_texte
 
 BASE_DIR = Path(__file__).resolve().parent
 PROJECTS_DIR = BASE_DIR / "projects"
@@ -59,84 +60,29 @@ Aucun texte avant ou après le JSON.
 
 
 def appeler_ia(messages):
-    groq_key = os.getenv("GROQ_API_KEY")
+    """
+    Utilise ASTRO NEURAL CORE pour la génération de projets.
+    Le mode rapide préserve le JSON strict attendu par le validateur.
+    """
+    try:
+        resultat = generer_texte(
+            messages,
+            max_tokens=12000,
+            temperature=0.2,
+            mode="rapide",
+            timeout=180
+        )
 
-    if groq_key:
-        try:
-            reponse = requests.post(
-                "https://api.groq.com/openai/v1/chat/completions",
-                headers={
-                    "Authorization": f"Bearer {groq_key}",
-                    "Content-Type": "application/json"
-                },
-                json={
-                    "model": os.getenv(
-                        "GROQ_MODEL",
-                        "openai/gpt-oss-120b"
-                    ),
-                    "messages": messages,
-                    "max_completion_tokens": 12000,
-                    "reasoning_effort": "low",
-                    "include_reasoning": False
-                },
-                timeout=180
-            )
+        if not isinstance(resultat, str) or not resultat.strip():
+            raise RuntimeError("Le moteur IA a retourné une réponse vide.")
 
-            if reponse.ok:
-                resultat = reponse.json()
-                choix = resultat.get("choices", [])
+        return resultat.strip()
 
-                if choix:
-                    contenu = choix[0].get(
-                        "message", {}
-                    ).get("content")
-
-                    if isinstance(contenu, str) and contenu.strip():
-                        return contenu.strip()
-
-        except (requests.RequestException, ValueError, TypeError):
-            logging.exception("Échec du moteur Groq développeur")
-
-    account_id = os.getenv("CLOUDFLARE_ACCOUNT_ID")
-    token = os.getenv("CLOUDFLARE_API_TOKEN")
-
-    if account_id and token:
-        try:
-            url = (
-                "https://api.cloudflare.com/client/v4/accounts/"
-                + account_id
-                + "/ai/run/@cf/meta/llama-3.3-70b-instruct-fp8-fast"
-            )
-
-            reponse = requests.post(
-                url,
-                headers={
-                    "Authorization": f"Bearer {token}",
-                    "Content-Type": "application/json"
-                },
-                json={
-                    "messages": messages,
-                    "max_tokens": 12000
-                },
-                timeout=180
-            )
-
-            reponse.raise_for_status()
-            resultat = reponse.json()
-
-            contenu = resultat.get(
-                "result", {}
-            ).get("response")
-
-            if isinstance(contenu, str) and contenu.strip():
-                return contenu.strip()
-
-        except (requests.RequestException, ValueError, TypeError):
-            logging.exception("Échec du moteur Cloudflare développeur")
-
-    raise RuntimeError(
-        "Aucun fournisseur IA n'a pu générer le projet."
-    )
+    except Exception as erreur:
+        logging.exception("Échec du ASTRO NEURAL CORE développeur")
+        raise RuntimeError(
+            "Aucun fournisseur IA n'a pu générer le projet."
+        ) from erreur
 
 
 def extraire_json(texte):
