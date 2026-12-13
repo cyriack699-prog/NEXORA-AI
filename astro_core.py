@@ -1,10 +1,11 @@
 import os
 import logging
+import json
 import requests
 
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
-
+from urllib.parse import urlparse
 from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).parent / ".env")
@@ -12,10 +13,9 @@ load_dotenv(Path(__file__).parent / ".env")
 logger = logging.getLogger(__name__)
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-
 CLOUDFLARE_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
-
 POLLINATIONS_URL = "https://gen.pollinations.ai/v1/chat/completions"
+ASTRO_DEFAULT_URL = "https://nexa-ia-astro-neural-core.hf.space"
 
 
 def _extraire_openai(data):
@@ -31,7 +31,6 @@ def _extraire_openai(data):
 
 def _appeler_groq(messages, max_tokens, temperature, timeout=90):
     api_key = os.getenv("GROQ_API_KEY")
-
     if not api_key:
         raise RuntimeError("Clé Groq non configurée.")
 
@@ -52,13 +51,12 @@ def _appeler_groq(messages, max_tokens, temperature, timeout=90):
         },
         timeout=timeout,
     )
-
     response.raise_for_status()
     return _extraire_openai(response.json())
 
 
 class CloudflareSafetyError(RuntimeError):
-    """Blocage d'une requête par le filtre de sécurité Cloudflare."""
+    """Blocage par le filtre de sécurité Cloudflare."""
 
 
 def _appeler_cloudflare(messages, max_tokens, temperature, timeout=90):
@@ -93,31 +91,111 @@ def _appeler_cloudflare(messages, max_tokens, temperature, timeout=90):
         data = {}
 
     if data.get("success") is False:
-        erreurs_api = data.get("errors", [])
         codes = [
             str(item.get("code", ""))
-            for item in erreurs_api
+            for item in data.get("errors", [])
             if isinstance(item, dict)
         ]
-
         if "8007" in codes:
             raise CloudflareSafetyError(
-                "Cloudflare a bloqué ce message avec son filtre "
-                "de sécurité. Essaie de reformuler ta demande."
+                "Cloudflare a bloqué ce message avec son filtre de sécurité."
             )
 
     response.raise_for_status()
 
     if data.get("success") is False:
-        raise RuntimeError("Le service Cloudflare a refusé la requête.")
+        raise RuntimeError("Cloudflare a refusé la requête.")
 
     contenu = data.get("result", {}).get("response")
-
     if not isinstance(contenu, str) or not contenu.strip():
         raise RuntimeError("Réponse Cloudflare invalide.")
 
     return contenu.strip()
 
+
+def _appeler_astro_core(messages, max_tokens, temperature, timeout=120):
+    token = os.getenv("HF_TOKEN")
+    if not token:
+        raise RuntimeError("HF_TOKEN non configuré.")
+
+    base_url = os.getenv(
+        "ASTRO_NEURAL_CORE_URL",
+        ASTRO_DEFAULT_URL
+    ).rstrip("/")
+
+    if "huggingface.co/spaces/" in base_url:
+        chemin = urlparse(base_url).path.strip("/")
+        parties = chemin.split("/")
+        if len(parties) >= 3 and parties[0] == "spaces":
+            base_url = (
+                f"https://{parties[1].lower()}-"
+                f"{parties[2].lower()}.hf.space"
+            )
+
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+    }
+
+    contexte = []
+    for item in messages[-8:]:
+        if not isinstance(item, dict):
+            continue
+        role = item.get("role", "user")
+        contenu = item.get("content", "")
+        if isinstance(contenu, str) and contenu.strip():
+            contexte.append(f"{role.upper()} : {contenu}")
+
+    message = "\n\n".join(contexte)
+    if not message:
+        raise RuntimeError("Message ASTRO vide.")
+
+    response = requests.post(
+        f"{base_url}/gradio_api/call/v2/astro_reponse",
+        headers=headers,
+        json={"message": message},
+        timeout=(15, timeout),
+    )
+    response.raise_for_status()
+
+    event_id = response.json().get("event_id")
+    if not event_id:
+        raise RuntimeError("Identifiant API ASTRO absent.")
+
+    with requests.get(
+        f"{base_url}/gradio_api/call/astro_reponse/{event_id}",
+        headers=headers,
+        stream=True,
+        timeout=(15, timeout),
+    ) as resultat:
+        resultat.raise_for_status()
+        evenement = None
+
+        for ligne in resultat.iter_lines(decode_unicode=True):
+            if not ligne:
+                continue
+
+            if ligne.startswith("event:"):
+                evenement = ligne[6:].strip()
+
+            elif ligne.startswith("data:"):
+                donnees = ligne[5:].strip()
+
+                if evenement == "error":
+                    raise RuntimeError(f"Erreur ASTRO : {donnees}")
+
+                if evenement == "complete":
+                    sortie = json.loads(donnees)
+                    if (
+                        isinstance(sortie, list)
+                        and sortie
+                        and isinstance(sortie[0], str)
+                        and sortie[0].strip()
+                    ):
+                        return sortie[0].strip()
+                    raise RuntimeError("Réponse ASTRO invalide.")
+
+    raise RuntimeError("ASTRO NEURAL CORE n'a pas terminé.")
 
 
 def _appeler_pollinations(messages, max_tokens, temperature, timeout=90):
@@ -140,23 +218,17 @@ def _appeler_pollinations(messages, max_tokens, temperature, timeout=90):
         },
         timeout=timeout,
     )
-
     response.raise_for_status()
     return _extraire_openai(response.json())
 
 
-def generer_texte(messages, max_tokens=800, temperature=0.7, mode="rapide", timeout=90):
-    """
-    Point d'entrée central d'ASTRO NEURAL CORE.
-
-    mode="rapide" :
-        Groq puis Cloudflare en secours.
-
-    mode="collaboratif" :
-        Groq et Cloudflare travaillent indépendamment.
-        Leurs réponses sont ensuite synthétisées.
-    """
-
+def generer_texte(
+    messages,
+    max_tokens=800,
+    temperature=0.7,
+    mode="rapide",
+    timeout=90
+):
     if not isinstance(messages, list) or not messages:
         raise ValueError("Les messages transmis sont invalides.")
 
@@ -168,45 +240,41 @@ def generer_texte(messages, max_tokens=800, temperature=0.7, mode="rapide", time
 
     if mode == "collaboratif":
         return _generer_collaboratif(
-            messages,
-            max_tokens,
-            temperature,
-            timeout=timeout,
+            messages, max_tokens, temperature, timeout
         )
+
+    fournisseurs = [
+        ("Groq", _appeler_groq),
+        ("Cloudflare", _appeler_cloudflare),
+        ("ASTRO NEURAL CORE", _appeler_astro_core),
+    ]
 
     erreurs = []
 
-    try:
-        return _appeler_groq(messages, max_tokens, temperature, timeout=timeout)
-    except Exception as erreur:
-        logger.warning("Groq indisponible : %s", type(erreur).__name__)
-        erreurs.append(erreur)
+    for nom, fonction in fournisseurs:
+        try:
+            return fonction(
+                messages, max_tokens, temperature, timeout
+            )
+        except Exception as erreur:
+            logger.warning(
+                "%s indisponible : %s",
+                nom,
+                type(erreur).__name__
+            )
+            erreurs.append(erreur)
 
-    try:
-        return _appeler_cloudflare(messages, max_tokens, temperature, timeout=timeout)
-    except requests.HTTPError as erreur:
-        erreurs.append(erreur)
-
-        if erreur.response is not None and erreur.response.status_code == 429:
-            try:
-                return _appeler_pollinations(
-                    messages,
-                    max_tokens,
-                    temperature,
-                    timeout=timeout,
-                )
-            except Exception as polli_erreur:
-                logger.warning(
-                    "Pollinations indisponible : %s",
-                    type(polli_erreur).__name__,
-                )
-
-    except Exception as erreur:
-        logger.warning(
-            "Cloudflare indisponible : %s",
-            type(erreur).__name__,
-        )
-        erreurs.append(erreur)
+    if os.getenv("NEXORA_ALLOW_PAID_POLLINATIONS") == "1":
+        try:
+            return _appeler_pollinations(
+                messages, max_tokens, temperature, timeout
+            )
+        except Exception as erreur:
+            logger.warning(
+                "Pollinations indisponible : %s",
+                type(erreur).__name__
+            )
+            erreurs.append(erreur)
 
     raise RuntimeError(
         "Aucun fournisseur de texte n'a pu répondre."
@@ -214,22 +282,23 @@ def generer_texte(messages, max_tokens=800, temperature=0.7, mode="rapide", time
 
 
 def _generer_collaboratif(messages, max_tokens, temperature, timeout=90):
-    resultats = {}
-    erreurs = {}
-
     fournisseurs = {
         "Groq": _appeler_groq,
         "Cloudflare": _appeler_cloudflare,
+        "ASTRO NEURAL CORE": _appeler_astro_core,
     }
 
-    with ThreadPoolExecutor(max_workers=2) as executor:
+    resultats = {}
+    erreurs = {}
+
+    with ThreadPoolExecutor(max_workers=3) as executor:
         travaux = {
             nom: executor.submit(
                 fonction,
                 messages,
                 max_tokens,
                 temperature,
-                timeout=timeout,
+                timeout=timeout
             )
             for nom, fonction in fournisseurs.items()
         }
@@ -239,29 +308,14 @@ def _generer_collaboratif(messages, max_tokens, temperature, timeout=90):
                 resultats[nom] = travail.result()
             except Exception as erreur:
                 logger.warning(
-                    "%s indisponible pour la collaboration : %s",
+                    "%s indisponible : %s",
                     nom,
-                    type(erreur).__name__,
+                    type(erreur).__name__
                 )
                 erreurs[nom] = erreur
 
     if not resultats:
-        securite = next(
-            (
-                erreur
-                for erreur in erreurs.values()
-                if isinstance(erreur, CloudflareSafetyError)
-            ),
-            None,
-        )
-
-        if securite:
-            raise RuntimeError(
-                "Échec de la collaboration."
-            ) from securite
-
         cause = next(iter(erreurs.values()), None)
-
         raise RuntimeError(
             "Aucun modèle n'a pu participer à la collaboration."
         ) from cause
@@ -273,48 +327,36 @@ def _generer_collaboratif(messages, max_tokens, temperature, timeout=90):
         {
             "role": "system",
             "content": (
-                "Tu es le synthétiseur central d'ASTRO NEURAL CORE. "
-                "Tu reçois plusieurs réponses produites indépendamment "
-                "par des modèles d'intelligence artificielle. "
-                "Compare-les, repère les points communs, corrige les "
-                "contradictions lorsque c'est possible et conserve "
-                "les informations utiles. Ne mentionne pas les noms "
-                "des fournisseurs. Produis une seule réponse finale, "
-                "claire, cohérente et naturelle. "
+                "Tu es le synthétiseur central d'ASTRO AI. "
+                "Compare les réponses, corrige les contradictions "
+                "lorsque possible et produis une réponse claire. "
                 "N'invente aucune information."
-            ),
+            )
         },
         {
             "role": "user",
             "content": (
-                "Voici la demande initiale :\n"
+                "Demande initiale :\n"
                 f"{messages[-1].get('content', '')}\n\n"
-                "Réponses des modèles :\n"
+                "Réponses :\n"
                 + "\n\n".join(
-                    f"Réponse {index} :\n{texte}"
-                    for index, texte in enumerate(
-                        resultats.values(),
-                        start=1,
-                    )
+                    f"{nom} :\n{texte}"
+                    for nom, texte in resultats.items()
                 )
-            ),
-        },
+            )
+        }
     ]
 
-    try:
-        return _appeler_groq(synthese, max_tokens, temperature, timeout=timeout)
-    except Exception as erreur:
-        logger.warning(
-            "Synthèse Groq impossible : %s",
-            type(erreur).__name__,
-        )
-
-    try:
-        return _appeler_cloudflare(synthese, max_tokens, temperature, timeout=timeout)
-    except Exception as erreur:
-        logger.warning(
-            "Synthèse Cloudflare impossible : %s",
-            type(erreur).__name__,
-        )
+    for nom, fonction in fournisseurs.items():
+        try:
+            return fonction(
+                synthese, max_tokens, temperature, timeout
+            )
+        except Exception as erreur:
+            logger.warning(
+                "Synthèse avec %s impossible : %s",
+                nom,
+                type(erreur).__name__
+            )
 
     return next(iter(resultats.values()))
