@@ -813,7 +813,6 @@ body.dark-theme .message.user {
     }
 }
 
-.header-astro-logo{width:32px;height:32px;object-fit:contain;display:block;flex-shrink:0}
 </style>
 
 <style>
@@ -2202,7 +2201,6 @@ body {
 <button class="menu" onclick="menuMobile()" aria-label="Ouvrir le menu">
 <svg class="ico" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
 </button>
-<img class="header-astro-logo" src="{{ url_for('static', filename='images/astro_logo.png') }}" alt="Astro">
 <button id="theme-toggle" type="button" onclick="changerTheme()" aria-label="Activer le thème clair" title="Changer le thème">☀️</button>
 </header>
 
@@ -6491,6 +6489,40 @@ body.dark-theme .welcome .orb {
         font-size: 17px !important;
         line-height: 1.6 !important;
     }
+}
+</style>
+
+
+<style id="astro-dark-logo-override">
+/* ASTRO : logos officiels du mode sombre uniquement */
+body.dark-theme .logo > svg,
+body.dark-theme .profile-avatar > svg,
+body.dark-theme #settings .nexora-avatar svg,
+body.dark-theme #settings .nexora-avatar > div {
+    display: none !important;
+}
+
+body.dark-theme .logo::before {
+    content: "";
+    display: inline-block;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    background: url("/static/images/astro-tete.png") center / contain no-repeat;
+}
+
+body.dark-theme .profile-avatar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("/static/images/astro-tete.png") center / contain no-repeat;
+}
+
+body.dark-theme #settings .nexora-avatar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("/static/images/astro-tete.png") center / contain no-repeat;
 }
 </style>
 
