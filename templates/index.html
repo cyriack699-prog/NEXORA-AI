@@ -1992,37 +1992,32 @@ body {
 
 
 <style id="astro-animations">
-/* TETE D'ASTRO PENDANT LA REFLEXION */
+/* POINT INDIGO PENDANT LA REFLEXION */
 .nexora-thinking-symbol {
-    width: 42px !important;
-    height: 42px !important;
-    flex: 0 0 42px !important;
-    background: transparent !important;
+    width: 10px !important;
+    height: 10px !important;
+    flex: 0 0 10px !important;
+    background: #6366f1 !important;
     border: 0 !important;
-    border-radius: 0 !important;
-    animation: none !important;
-    filter: none !important;
+    border-radius: 50% !important;
+    box-shadow: 0 0 7px rgba(99,102,241,.65);
+    animation: astroIndigoPulse 1.2s ease-in-out infinite !important;
 }
 .nexora-thinking-symbol::before {
-    content: none !important;
     display: none !important;
+    content: none !important;
 }
 .nexora-thinking-symbol img {
-    display: block;
-    width: 28px;
-    height: 28px;
-    object-fit: contain;
-    animation: astroThinking 1.2s ease-in-out infinite;
+    display: none !important;
 }
-
-@keyframes astroThinking {
+@keyframes astroIndigoPulse {
     0%, 100% {
         opacity: .35;
-        filter: drop-shadow(0 0 1px rgba(59,130,246,.2));
+        box-shadow: 0 0 2px rgba(99,102,241,.3);
     }
     50% {
         opacity: 1;
-        filter: drop-shadow(0 0 8px rgba(59,130,246,.9));
+        box-shadow: 0 0 10px rgba(99,102,241,.9);
     }
 }
 .nexora-thinking-label {
@@ -2696,12 +2691,22 @@ function mettreAJourBoutonsTheme(sombre){
     }
 }
 
+function actualiserLogoAccueil(){
+    const clair = document.body.classList.contains("light-theme");
+    document.querySelectorAll(".astro-welcome-logo").forEach(img => {
+        img.src = clair
+            ? "/static/images/astro-tete-clair.png"
+            : "/static/images/astro-tete.png";
+    });
+}
+
 function changerTheme(){
     const sombre = !document.body.classList.contains("dark-theme");
     document.body.classList.toggle("dark-theme", sombre);
     document.body.classList.toggle("light-theme", !sombre);
     enregistrerTheme(sombre ? "sombre" : "clair");
     mettreAJourBoutonsTheme(sombre);
+    actualiserLogoAccueil();
 }
 
 function initialiserTheme(){
@@ -2710,6 +2715,7 @@ function initialiserTheme(){
     document.body.classList.toggle("dark-theme", sombre);
     document.body.classList.toggle("light-theme", !sombre);
     mettreAJourBoutonsTheme(sombre);
+    actualiserLogoAccueil();
 }
 
 initialiserTheme();
@@ -2735,6 +2741,7 @@ chat.innerHTML=`
 <p>Ton intelligence artificielle personnelle.<br>Que souhaites-tu découvrir aujourd'hui ?</p>
 
 </div>`;
+actualiserLogoAccueil();
 }
 
 function chargerDiscussion(index){
@@ -2802,11 +2809,6 @@ function afficherAttente(texte){
 
     const symbole = document.createElement("span");
     symbole.className = "nexora-thinking-symbol";
-
-    const logo = document.createElement("img");
-    logo.src = "/static/images/astro-tete.png";
-    logo.alt = "ASTRO";
-    symbole.appendChild(logo);
 
     div.appendChild(symbole);
     return div;
@@ -6530,6 +6532,19 @@ body.dark-theme #settings .nexora-avatar::before {
     position: absolute;
     inset: 0;
     background: url("/static/images/astro-tete.png") center / contain no-repeat;
+}
+</style>
+
+
+<style id="astro-light-logo-override">
+body.light-theme .logo::before {
+    background: url("/static/images/astro-tete-clair.png") center / contain no-repeat;
+}
+body.light-theme .profile-avatar::after {
+    background: url("/static/images/astro-tete-clair.png") center / contain no-repeat;
+}
+body.light-theme #settings .nexora-avatar::before {
+    background: url("/static/images/astro-tete-clair.png") center / contain no-repeat;
 }
 </style>
 
