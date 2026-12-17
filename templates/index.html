@@ -45,7 +45,7 @@ border-right:1px solid var(--bordure);z-index:1000;
 }
 .sidebar-top{padding:0 5px}
 .logo{display:flex;align-items:center;gap:12px;padding:8px;font-size:22px;font-weight:800;letter-spacing:1px}
-.brand-mark{width:43px;height:43px;flex-shrink:0;filter:drop-shadow(0 5px 12px rgba(102,85,232,.3));transition:transform .25s}
+.brand-mark{width:43px;height:43px;flex-shrink:0;filter:none;transition:transform .25s}
 .logo:hover .brand-mark{transform:rotate(-5deg) scale(1.06)}
 .logo span{font-weight:850;letter-spacing:1.2px}
 .logo small{color:var(--accent);font-size:13px;font-weight:800}
@@ -2243,16 +2243,14 @@ hidden onchange="envoyerFichier(this)">
 <button type="button" class="photo-btn" aria-label="Ajouter une pièce jointe" onclick="document.getElementById('menu-ajout').classList.toggle('ouvert')"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
 
 <div id="menu-ajout">
-<button type="button" onclick="document.getElementById('camera-input').click()"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10H2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="3"/></svg> Appareil photo</button>
-<button type="button" onclick="document.getElementById('gallery-input').click()"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg> Galerie</button>
-<button type="button" onclick="document.getElementById('file-input').click()"><svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg> PDF / Excel</button>
-<div class="menu-separator">OUTILS ASTRO</div>
-<button type="button" onclick="fermerMenuEtProposer('Explique-moi quelque chose de nouveau')">✧　Apprendre quelque chose</button>
-<button type="button" onclick="activerModeDeveloppeur()">💻　Mode développeur</button>
-<button type="button" onclick="fermerMenuEtProposer('Donne-moi une idée de projet')">✳　Trouver une idée</button>
-<button type="button" onclick="fermerMenuEtProposer('Génère une image futuriste')">▧　Générer une image</button>
-<button type="button" onclick="ouvrirCreateurVideo()">🎬　Créer une vidéo</button>
-
+<button type="button" onclick="document.getElementById('camera-input').click()">
+<svg class="ico" viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10H2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="3"/></svg> Caméra</button>
+<button type="button" onclick="document.getElementById('gallery-input').click()">
+<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg> Photo</button>
+<button type="button" onclick="document.getElementById('file-input').click()">
+<svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> Fichier</button>
+<button type="button" onclick="document.getElementById('menu-ajout').classList.remove('ouvert');ouvrirRaccourci('Plugins')">
+<svg class="ico" viewBox="0 0 24 24"><path d="M9 3v3m6-3v3M9 18v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3M8 8h8v8H8z"/></svg> Plugin</button>
 </div>
 </div>
 
@@ -6602,6 +6600,45 @@ body.light-theme .welcome .orb.astro-logo-html-direct::before {
 }
 
 </style>
+
+
+<style id="astro-auto-grow-message">
+#question {
+    height: 24px !important;
+    min-height: 24px !important;
+    max-height: 200px !important;
+    overflow-y: auto !important;
+    resize: none !important;
+    box-sizing: border-box !important;
+    line-height: 1.5 !important;
+}
+</style>
+<script id="astro-auto-grow-message-js">
+(function () {
+    function activerAgrandissement() {
+        const champ = document.getElementById("question");
+        if (!champ || champ.dataset.autoGrow === "1") return;
+        champ.dataset.autoGrow = "1";
+
+        function ajuster() {
+            champ.style.height = "24px";
+            const hauteur = Math.min(champ.scrollHeight, 200);
+            champ.style.height = hauteur + "px";
+            champ.style.overflowY = champ.scrollHeight > 200 ? "auto" : "hidden";
+        }
+
+        champ.addEventListener("input", ajuster);
+        champ.addEventListener("change", ajuster);
+        ajuster();
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", activerAgrandissement);
+    } else {
+        activerAgrandissement();
+    }
+})();
+</script>
 
 </body>
 </html>
