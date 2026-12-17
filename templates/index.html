@@ -6603,32 +6603,56 @@ body.light-theme .welcome .orb.astro-logo-html-direct::before {
 
 
 <style id="astro-auto-grow-message">
-#question {
-    height: 24px !important;
-    min-height: 24px !important;
-    max-height: 200px !important;
-    overflow-y: auto !important;
-    resize: none !important;
+#zone {
+    align-items: center !important;
+}
+#zone .input-box {
+    min-width: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+}
+#zone #question {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 160px !important;
     box-sizing: border-box !important;
-    line-height: 1.5 !important;
+    padding: 10px 4px !important;
+    margin: 0 !important;
+    line-height: 24px !important;
+    font-size: 16px !important;
+    overflow-y: hidden !important;
+    resize: none !important;
+    align-self: center !important;
+}
+#zone #bouton-vocal,
+#zone #bouton {
+    flex-shrink: 0 !important;
 }
 </style>
 <script id="astro-auto-grow-message-js">
 (function () {
     function activerAgrandissement() {
         const champ = document.getElementById("question");
-        if (!champ || champ.dataset.autoGrow === "1") return;
-        champ.dataset.autoGrow = "1";
+        if (!champ || champ.dataset.autoGrow === "2") return;
+        champ.dataset.autoGrow = "2";
 
         function ajuster() {
-            champ.style.height = "24px";
-            const hauteur = Math.min(champ.scrollHeight, 200);
-            champ.style.height = hauteur + "px";
-            champ.style.overflowY = champ.scrollHeight > 200 ? "auto" : "hidden";
+            champ.style.setProperty("height", "44px", "important");
+            const hauteur = Math.max(44, Math.min(champ.scrollHeight, 160));
+            champ.style.setProperty("height", hauteur + "px", "important");
+            champ.style.setProperty(
+                "overflow-y",
+                champ.scrollHeight > 160 ? "auto" : "hidden",
+                "important"
+            );
         }
 
         champ.addEventListener("input", ajuster);
         champ.addEventListener("change", ajuster);
+        window.addEventListener("resize", ajuster);
         ajuster();
     }
 
