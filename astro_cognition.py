@@ -14,15 +14,32 @@ MOTS_COMPLEXES = (
 )
 
 def est_complexe(messages):
-    texte = " ".join(
-        str(m.get("content", ""))
-        for m in messages[-4:]
-        if isinstance(m, dict)
-    ).lower()
+    """
+    Analyse le dernier message utilisateur uniquement.
+    Les longues instructions système ne doivent pas déclencher
+    artificiellement le raisonnement collaboratif.
+    """
+    if not isinstance(messages, list):
+        return False
+
+    dernier_message = ""
+
+    for element in reversed(messages):
+        if not isinstance(element, dict):
+            continue
+
+        if element.get("role") == "user":
+            contenu = element.get("content", "")
+            if isinstance(contenu, str):
+                dernier_message = contenu.strip().lower()
+            break
+
+    if not dernier_message:
+        return False
 
     return (
-        len(texte) > 450
-        or any(mot in texte for mot in MOTS_COMPLEXES)
+        len(dernier_message) > 450
+        or any(mot in dernier_message for mot in MOTS_COMPLEXES)
     )
 
 def contexte_messages(messages):
