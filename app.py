@@ -496,14 +496,21 @@ def creer_video():
     except (TypeError, ValueError):
         return jsonify({"error": "Durée invalide. Choisis 2, 5 ou 8 secondes."}), 400
 
-    if duree not in (2, 5, 8):
-        return jsonify({"error": "Durées disponibles : 2, 5 ou 8 secondes."}), 400
+    if duree not in (3, 5, 8, 10, 15):
+        return jsonify({"error": "Durées disponibles : 3, 5, 8, 10 ou 15 secondes."}), 400
 
     if not isinstance(format_video, str) or format_video not in ("paysage", "portrait"):
         return jsonify({"error": "Format vidéo invalide."}), 400
 
     try:
-        resultat = generer_video(prompt, duree, format_video)
+        resultat = generer_video(
+            prompt, duree, format_video,
+            mode=data.get("mode", "normal"),
+            intensite=data.get("intensite", 60),
+            vitesse=data.get("vitesse", 50),
+            rotation=data.get("rotation", 35),
+            tremblement=data.get("tremblement", 10)
+        )
 
         if not isinstance(resultat, dict):
             app.logger.error("Réponse invalide du moteur vidéo.")

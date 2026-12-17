@@ -1,240 +1,156 @@
-import uuid
+
 import os
-import json
+import uuid
+import base64
 import logging
 from pathlib import Path
-from urllib.parse import urljoin, quote, urlparse
 
 import requests
 
-API_URL = "https://lightricks-ltx-video-distilled.hf.space"
-VIDEO_DIR = Path(__file__).parent / "static" / "videos"
+MODEL = "gemini-omni-1.2-flash"
+API_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
+ROOT = Path(__file__).parent
+VIDEO_DIR = ROOT / "static" / "videos"
+IMAGE_PATH = ROOT / "static" / "images" / "astro-tete-clair-transparent.png"
 
+def generer_video(prompt, duree=5, format_video="paysage",
+                  mode="normal", intensite=60, vitesse=50,
+                  rotation=35, tremblement=10):
+    key = os.getenv("GEMINI_API_KEY")
+    if not key:
+        return {"error": "Clé GEMINI_API_KEY absente. Configure-la dans Render."}
 
-def generer_video(prompt, duree=5, format_video="paysage"):
-    prompt = str(prompt).strip()
+    if not IMAGE_PATH.exists():
+        return {"error": "Image ASTRO introuvable sur le serveur."}
 
-    if not prompt or len(prompt) > 1000:
-        return {"error": "La description doit contenir entre 1 et 1000 caractères."}
+    try:
+        duree = int(duree)
+        intensite = max(0, min(100, int(intensite)))
+        vitesse = max(0, min(100, int(vitesse)))
+        rotation = max(0, min(100, int(rotation)))
+        tremblement = max(0, min(100, int(tremblement)))
+    except (TypeError, ValueError):
+        return {"error": "Réglages vidéo invalides."}
 
-    if not isinstance(duree, int) or duree not in (2, 5, 8):
-        return {"error": "Durées disponibles : 2, 5 ou 8 secondes."}
-
+    if duree not in (3, 5, 8, 10, 15):
+        return {"error": "Choisis une durée de 3, 5, 8, 10 ou 15 secondes."}
     if format_video not in ("paysage", "portrait"):
         return {"error": "Format vidéo invalide."}
 
-    largeur, hauteur = (
-        (704, 512) if format_video == "paysage"
-        else (512, 704)
-    )
+    ratio = "16:9" if format_video == "paysage" else "9:16"
+    prompt = str(prompt).strip()[:1000]
+    if not prompt:
+        return {"error": "Décris la vidéo à créer."}
 
-    donnees = [
-        prompt,
-        "worst quality, inconsistent motion, blurry, jittery, distorted",
-        None,
-        None,
-        hauteur,
-        largeur,
-        "text-to-video",
-        duree,
-        9,
-        42,
-        True,
-        3.0,
-        True
-    ]
+    if mode == "headbop":
+        instructions = (
+            "Animate the provided ASTRO character image as a clean character "
+            "head-bobbing animation. Preserve the exact identity, face, colors, "
+            "silhouette and transparent/clean visual style. Keep the character "
+            "centered and visible. No redesign, no extra characters, no text. "
+            f"Head movement intensity {intensite}/100, movement speed {vitesse}/100, "
+            f"head rotation amplitude {rotation}/100, shake intensity {tremblement}/100. "
+            "Create rhythmic, smooth, expressive head bobs with natural easing. "
+            "Do not distort the face."
+        )
+    else:
+        instructions = (
+            "Use the provided image as the visual reference. Preserve the subject's "
+            "identity and appearance. Create a coherent cinematic video. "
+        )
+
+    full_prompt = instructions + "\nScene description: " + prompt
 
     try:
-        with requests.Session() as session:
-            hf_token = os.getenv("HF_TOKEN")
-            if hf_token:
-                session.headers.update({
-                    "Authorization": f"Bearer {hf_token}"
-                })
-            # 1. Envoyer la demande dans la file d'attente Gradio
-            reponse = session.post(
-                f"{API_URL}/gradio_api/call/text_to_video",
-                json={"data": donnees},
-                timeout=(30, 60)
-            )
-            reponse.raise_for_status()
-
-            evenement = reponse.json().get("event_id")
-
-            if not evenement:
-                return {"error": "LTX n'a pas fourni d'identifiant de génération."}
-
-            # 2. Attendre le résultat de la génération
-            flux = session.get(
-                f"{API_URL}/gradio_api/call/text_to_video/{evenement}",
-                stream=True,
-                timeout=(30, 900)
-            )
-            flux.raise_for_status()
-
-            resultat = None
-            type_evenement = None
-
-            for ligne in flux.iter_lines(decode_unicode=True):
-                if not ligne:
-                    continue
-
-                ligne = ligne.strip()
-
-                if ligne.startswith("event:"):
-                    type_evenement = ligne[6:].strip()
-
-                elif ligne.startswith("data:"):
-                    contenu = ligne[5:].strip()
-
-                    if contenu == "[DONE]":
-                        break
-
-                    logging.debug(
-                        "LTX événement=%s données=%s",
-                        type_evenement,
-                        contenu[:2000]
-                    )
-
-                    if type_evenement == "error":
-                        try:
-                            details = json.loads(contenu)
-                        except json.JSONDecodeError:
-                            details = contenu
-
-                        if isinstance(details, dict):
-                            details = details.get("error", details)
-
-                        return {
-                            "error": f"Erreur LTX : {str(details)[:1000]}"
-                        }
-
-                    try:
-                        resultat = json.loads(contenu)
-                    except json.JSONDecodeError:
-                        continue
-
-                    if type_evenement == "complete":
-                        break
-
-            flux.close()
-
-            if resultat is None:
-                return {"error": "LTX n'a retourné aucun résultat."}
-
-            if isinstance(resultat, dict) and resultat.get("error"):
-                return {"error": f"Erreur LTX : {resultat['error']}"}
-
-            sortie = resultat.get("data", []) if isinstance(resultat, dict) else resultat
-
-            if isinstance(sortie, list) and sortie:
-                sortie = sortie[0]
-
-            if not isinstance(sortie, dict):
-                return {"error": "Format de réponse vidéo inattendu."}
-
-            video_data = sortie.get("video", sortie)
-
-            if not isinstance(video_data, dict):
-                return {"error": "LTX n'a retourné aucun fichier vidéo."}
-
-            url = video_data.get("url")
-            chemin = video_data.get("path")
-
-            if url:
-                url = urljoin(API_URL + "/", url)
-            elif chemin:
-                url = f"{API_URL}/gradio_api/file={quote(chemin, safe='/')}"
-            else:
-                return {"error": "Lien du fichier vidéo absent."}
-
-            # Vérifier que le téléchargement provient bien de LTX
-            url_parsee = urlparse(url)
-            serveur_ltx = urlparse(API_URL)
-
-            if (
-                url_parsee.scheme != "https"
-                or url_parsee.netloc.lower() != serveur_ltx.netloc.lower()
-            ):
-                logging.warning("URL vidéo externe refusée.")
-                return {"error": "Le lien vidéo fourni par LTX est invalide."}
-
-            # 3. Télécharger la vidéo avec une limite de 100 Mo
-            limite = 100 * 1024 * 1024
-
-            VIDEO_DIR.mkdir(parents=True, exist_ok=True)
-
-            nom = f"nexora_{uuid.uuid4().hex[:12]}.mp4"
-            destination = VIDEO_DIR / nom
-            taille = 0
-
-            try:
-                with session.get(
-                    url,
-                    stream=True,
-                    timeout=(30, 300)
-                ) as telechargement:
-                    telechargement.raise_for_status()
-
-                    longueur = telechargement.headers.get("Content-Length")
-
-                    if longueur is not None:
-                        try:
-                            longueur = int(longueur)
-                        except (TypeError, ValueError):
-                            return {"error": "Taille de vidéo annoncée invalide."}
-
-                        if longueur < 0:
-                            return {"error": "Taille de vidéo annoncée invalide."}
-
-                        if longueur > limite:
-                            return {"error": "La vidéo dépasse la limite de 100 Mo."}
-
-                    with destination.open("wb") as fichier:
-                        for bloc in telechargement.iter_content(
-                            chunk_size=1024 * 1024
-                        ):
-                            if not bloc:
-                                continue
-
-                            taille += len(bloc)
-
-                            if taille > limite:
-                                raise ValueError("VIDEO_TOO_LARGE")
-
-                            fichier.write(bloc)
-
-                if taille == 0:
-                    destination.unlink(missing_ok=True)
-                    return {"error": "Le fichier vidéo téléchargé est vide."}
-
-            except Exception:
-                destination.unlink(missing_ok=True)
-                raise
-
-            return {
-                "video": f"/static/videos/{nom}",
-                "message": "Vidéo créée avec succès avec LTX !"
+        image_data = base64.b64encode(IMAGE_PATH.read_bytes()).decode("ascii")
+        payload = {
+            "model": MODEL,
+            "background": False,
+            "store": False,
+            "stream": False,
+            "input": [
+                {
+                    "type": "image",
+                    "mime_type": "image/png",
+                    "data": image_data
+                },
+                {
+                    "type": "text",
+                    "text": full_prompt
+                }
+            ],
+            "response_format": {
+                "type": "video",
+                "delivery": "inline",
+                "aspect_ratio": ratio,
+                "resolution": "360p",
+                "duration": f"{duree}s"
+            },
+            "generation_config": {
+                "video_config": {
+                    "task": "image_to_video"
+                }
             }
-
-    except requests.Timeout:
-        return {"error": "LTX met trop de temps à répondre. Réessaie plus tard."}
-
-    except requests.RequestException:
-        logging.exception("Erreur de communication avec LTX")
-        return {
-            "error": "Impossible de communiquer avec le moteur vidéo. Réessaie plus tard."
         }
 
-    except ValueError as erreur:
-        if str(erreur) == "VIDEO_TOO_LARGE":
+        headers = {
+            "x-goog-api-key": key,
+            "Content-Type": "application/json"
+        }
+
+        response = requests.post(
+            API_URL, headers=headers, json=payload, timeout=(30, 900)
+        )
+
+        if not response.ok:
+            logging.error("Gemini API %s: %s", response.status_code, response.text[:1500])
+            if response.status_code in (401, 403):
+                return {"error": "Accès Gemini refusé. Vérifie la clé API et l'accès Paid Tier 1."}
+            if response.status_code == 429:
+                return {"error": "Quota Gemini atteint. Réessaie plus tard."}
+            return {"error": f"Gemini a refusé la génération (HTTP {response.status_code}). Vérifie ton accès au modèle."}
+
+        result = response.json()
+        video_bytes = None
+
+        def chercher_video(obj):
+            nonlocal video_bytes
+            if isinstance(obj, dict):
+                if obj.get("type") == "video":
+                    data = obj.get("data")
+                    if isinstance(data, str) and data:
+                        video_bytes = base64.b64decode(data)
+                        return
+                for value in obj.values():
+                    chercher_video(value)
+            elif isinstance(obj, list):
+                for value in obj:
+                    chercher_video(value)
+
+        chercher_video(result)
+
+        if not video_bytes:
+            logging.error("Réponse Gemini sans vidéo exploitable : %s", str(result)[:2500])
+            return {"error": "Gemini n'a pas renvoyé de fichier vidéo exploitable."}
+
+        if len(video_bytes) > 100 * 1024 * 1024:
             return {"error": "La vidéo dépasse la limite de 100 Mo."}
 
-        logging.exception("Réponse vidéo invalide")
-        return {"error": "Le moteur vidéo a renvoyé une réponse invalide."}
+        VIDEO_DIR.mkdir(parents=True, exist_ok=True)
+        name = f"astro_{uuid.uuid4().hex}.mp4"
+        destination = VIDEO_DIR / name
+        destination.write_bytes(video_bytes)
 
-    except Exception:
-        logging.exception("Erreur inattendue lors de la génération vidéo")
         return {
-            "error": "Une erreur inattendue est survenue pendant la génération vidéo."
+            "video": f"/static/videos/{name}",
+            "message": "Vidéo créée avec Gemini Omni 1.2 Flash."
         }
+
+    except requests.Timeout:
+        return {"error": "Gemini met trop de temps à répondre. Réessaie."}
+    except requests.RequestException:
+        logging.exception("Erreur de communication Gemini")
+        return {"error": "Impossible de joindre Gemini."}
+    except Exception:
+        logging.exception("Erreur génération Gemini")
+        return {"error": "Erreur pendant la génération vidéo Gemini."}

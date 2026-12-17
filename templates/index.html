@@ -4031,137 +4031,77 @@ button {
 
 <script id="nexora-video-ui">
 function ouvrirCreateurVideo(){
-    document.getElementById('menu-ajout')?.classList.remove('ouvert');
-
-    if(document.getElementById('nexora-video-modal')){
-        document.getElementById('nexora-video-modal').style.display='flex';
-        return;
-    }
-
-    const style=document.createElement('style');
-    style.textContent=`
-    #nexora-video-modal{
-      position:fixed;inset:0;z-index:99999;
-      background:rgba(0,0,0,.82);display:flex;
-      align-items:center;justify-content:center;padding:16px;
-    }
-    #nexora-video-card{
-      width:100%;max-width:480px;max-height:90vh;overflow:auto;
-      background:#101010;color:#f5f5f5;border:1px solid #333;
-      border-radius:22px;padding:22px;
-      box-shadow:0 20px 70px #000;
-    }
-    #nexora-video-card h2{margin:0 0 8px;font-size:23px}
-    #nexora-video-card p{color:#aaa;font-size:13px}
-    #nexora-video-card label{display:block;margin:17px 0 7px;font-size:13px;color:#ccc}
-    #nexora-video-card textarea,#nexora-video-card select{
-      width:100%;box-sizing:border-box;background:#1b1b1b;
-      color:white;border:1px solid #383838;border-radius:12px;
-      padding:13px;font:inherit;
-    }
-    #nexora-video-card textarea{min-height:115px;resize:vertical}
-    #nexora-video-actions{display:flex;gap:10px;margin-top:20px}
-    #nexora-video-actions button{
-      flex:1;padding:13px;border-radius:12px;border:1px solid #444;
-      background:#222;color:white;font-weight:600;
-    }
-    #nexora-video-generate{
-      background:#d5a64a!important;color:#111!important;border:0!important;
-    }
-    #nexora-video-status{font-size:13px;margin-top:15px;white-space:pre-wrap}
-    #nexora-video-result video{width:100%;margin-top:15px;border-radius:13px}
-    #nexora-video-result a{display:block;color:#e7bd68;margin-top:12px}
-    `;
-    document.head.appendChild(style);
-
-    document.body.insertAdjacentHTML('beforeend',`
-    <div id="nexora-video-modal">
-      <div id="nexora-video-card">
-        <h2>🎬 Créer une vidéo</h2>
-        <p>Transforme ton idée en vidéo avec Astro AI.</p>
-
-        <label for="nexora-video-prompt">Décris la vidéo souhaitée</label>
-        <textarea id="nexora-video-prompt" maxlength="1000"
-        placeholder="Exemple : Une voiture futuriste traverse Abidjan la nuit, avec des lumières cinématographiques..."></textarea>
-
-        <label for="nexora-video-duration">Durée</label>
-        <select id="nexora-video-duration">
-          <option value="2">2 secondes</option>
-          <option value="5" selected>5 secondes</option>
-          <option value="8">8 secondes</option>
-        </select>
-
-        <label for="nexora-video-format">Format</label>
-        <select id="nexora-video-format">
-          <option value="paysage">Paysage (YouTube)</option>
-          <option value="portrait">Portrait (TikTok / Reels)</option>
-        </select>
-
-        <div id="nexora-video-status"></div>
-        <div id="nexora-video-result"></div>
-
-        <div id="nexora-video-actions">
-          <button type="button" onclick="fermerCreateurVideo()">Fermer</button>
-          <button type="button" id="nexora-video-generate"
-          onclick="lancerCreationVideo()">Créer la vidéo</button>
-        </div>
-      </div>
-    </div>`);
+ document.getElementById('menu-ajout')?.classList.remove('ouvert');
+ if(document.getElementById('nexora-video-modal')){
+  document.getElementById('nexora-video-modal').style.display='flex'; return;
+ }
+ const style=document.createElement('style');
+ style.textContent=`
+ #nexora-video-modal{position:fixed;inset:0;z-index:99999;background:#000d;display:flex;align-items:center;justify-content:center;padding:14px}
+ #nexora-video-card{width:100%;max-width:490px;max-height:92vh;overflow:auto;background:#101010;color:#fff;border:1px solid #444;border-radius:20px;padding:20px}
+ #nexora-video-card h2{margin:0 0 8px}
+ #nexora-video-card p{color:#aaa;font-size:13px}
+ #nexora-video-card label{display:block;margin:14px 0 6px;color:#ddd;font-size:13px}
+ #nexora-video-card textarea,#nexora-video-card select{width:100%;box-sizing:border-box;background:#202020;color:white;border:1px solid #444;border-radius:10px;padding:12px}
+ #nexora-video-card textarea{min-height:85px}
+ #nexora-video-card input[type=range]{width:100%;accent-color:#d5a64a}
+ #nexora-video-actions{display:flex;gap:10px;margin-top:18px}
+ #nexora-video-actions button{flex:1;padding:13px;border-radius:10px;background:#292929;color:white;border:1px solid #555}
+ #nexora-video-generate{background:#d5a64a!important;color:#111!important;font-weight:bold}
+ #nexora-video-status{white-space:pre-wrap;font-size:13px;margin-top:14px}
+ #nexora-video-result video{width:100%;margin-top:14px;border-radius:12px}
+ #nexora-video-result a{display:block;color:#e7bd68;margin-top:10px}
+ .astro-slider{display:grid;grid-template-columns:1fr 45px;gap:8px;align-items:center}
+ .astro-slider output{text-align:right;color:#e7bd68}
+ `;
+ document.head.appendChild(style);
+ document.body.insertAdjacentHTML('beforeend',`
+ <div id="nexora-video-modal"><div id="nexora-video-card">
+ <h2>🎬 ASTRO VIDEO STUDIO</h2>
+ <p>Génération vidéo par Gemini Omni 1.2 Flash.</p>
+ <label>Mode de création</label>
+ <select id="nexora-video-mode" onchange="document.getElementById('astro-controls').style.display=this.value==='headbop'?'block':'none'">
+ <option value="headbop">🤖 ASTRO HEADBOP</option>
+ <option value="normal">🎥 Vidéo classique avec ASTRO</option>
+ </select>
+ <label>Description de la scène</label>
+ <textarea id="nexora-video-prompt" maxlength="1000" placeholder="Décris le mouvement ou la scène souhaitée...">ASTRO regarde la caméra et réalise une animation expressive et rythmée.</textarea>
+ <div id="astro-controls">
+ <label>Intensité du mouvement</label><div class="astro-slider"><input id="astro-intensity" type="range" min="0" max="100" value="60" oninput="this.nextElementSibling.value=this.value"><output>60</output></div>
+ <label>Vitesse</label><div class="astro-slider"><input id="astro-speed" type="range" min="0" max="100" value="50" oninput="this.nextElementSibling.value=this.value"><output>50</output></div>
+ <label>Rotation de la tête</label><div class="astro-slider"><input id="astro-rotation" type="range" min="0" max="100" value="35" oninput="this.nextElementSibling.value=this.value"><output>35</output></div>
+ <label>Tremblement</label><div class="astro-slider"><input id="astro-shake" type="range" min="0" max="100" value="10" oninput="this.nextElementSibling.value=this.value"><output>10</output></div>
+ </div>
+ <label>Durée</label><select id="nexora-video-duration"><option value="3">3 secondes</option><option value="5" selected>5 secondes</option><option value="8">8 secondes</option><option value="10">10 secondes</option><option value="15">15 secondes</option></select>
+ <label>Format</label><select id="nexora-video-format"><option value="paysage">Paysage 16:9</option><option value="portrait">Portrait 9:16</option></select>
+ <div id="nexora-video-status"></div><div id="nexora-video-result"></div>
+ <div id="nexora-video-actions"><button type="button" onclick="fermerCreateurVideo()">Fermer</button><button type="button" id="nexora-video-generate" onclick="lancerCreationVideo()">Créer la vidéo</button></div>
+ </div></div>`);
 }
-
 function fermerCreateurVideo(){
-    const modal=document.getElementById('nexora-video-modal');
-    if(modal) modal.style.display='none';
+ const modal=document.getElementById('nexora-video-modal'); if(modal)modal.style.display='none';
 }
-
 async function lancerCreationVideo(){
-    const prompt=document.getElementById('nexora-video-prompt').value.trim();
-    const duree=Number(document.getElementById('nexora-video-duration').value);
-    const format=document.getElementById('nexora-video-format').value;
-    const status=document.getElementById('nexora-video-status');
-    const result=document.getElementById('nexora-video-result');
-    const bouton=document.getElementById('nexora-video-generate');
-
-    if(!prompt){
-        status.textContent="Décris d'abord la vidéo à créer.";
-        return;
-    }
-
-    bouton.disabled=true;
-    status.textContent="NEXORA prépare ta vidéo. Cela peut prendre plusieurs minutes...";
-    result.replaceChildren();
-
-    try{
-        const reponse=await fetch('/creer-video',{
-            method:'POST',
-            headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({prompt:prompt,duree:duree,format:format})
-        });
-
-        const donnees=await reponse.json();
-
-        if(!reponse.ok || donnees.error){
-            throw new Error(donnees.error || "La génération a échoué.");
-        }
-
-        status.textContent="Ta vidéo est prête !";
-
-        const video=document.createElement('video');
-        video.src=donnees.video;
-        video.controls=true;
-        video.playsInline=true;
-
-        const lien=document.createElement('a');
-        lien.href=donnees.video;
-        lien.download='Astro-video.mp4';
-        lien.textContent='↓ Télécharger la vidéo MP4';
-
-        result.append(video,lien);
-    }catch(erreur){
-        status.textContent="Erreur : "+erreur.message;
-    }finally{
-        bouton.disabled=false;
-    }
+ const get=id=>document.getElementById(id);
+ const prompt=get('nexora-video-prompt').value.trim();
+ const status=get('nexora-video-status'), result=get('nexora-video-result'), button=get('nexora-video-generate');
+ if(!prompt){status.textContent='Décris la vidéo à créer.';return;}
+ button.disabled=true;status.textContent='Gemini crée ta vidéo. Cela peut prendre plusieurs minutes...';result.replaceChildren();
+ try{
+  const response=await fetch('/creer-video',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+   prompt,duree:Number(get('nexora-video-duration').value),format:get('nexora-video-format').value,
+   mode:get('nexora-video-mode').value,intensite:Number(get('astro-intensity').value),
+   vitesse:Number(get('astro-speed').value),rotation:Number(get('astro-rotation').value),
+   tremblement:Number(get('astro-shake').value)
+  })});
+  const data=await response.json();
+  if(!response.ok||data.error)throw new Error(data.error||'La génération a échoué.');
+  status.textContent='✅ Ta vidéo ASTRO est prête !';
+  const video=document.createElement('video');video.src=data.video;video.controls=true;video.playsInline=true;
+  const link=document.createElement('a');link.href=data.video;link.download='ASTRO-video.mp4';link.textContent='↓ Télécharger la vidéo MP4';
+  result.append(video,link);
+ }catch(error){status.textContent='Erreur : '+error.message;}
+ finally{button.disabled=false;}
 }
 </script>
 
