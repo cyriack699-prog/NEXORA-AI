@@ -2028,9 +2028,10 @@ body {
 /* TETE DEVANT LE TEXTE PENDANT LA REPONSE */
 #chat .message.bot.astro-reponse-en-cours,
 #chat .message.bot.astro-reponse-terminee {
-    display: flex !important;
-    align-items: flex-start !important;
-    gap: 9px !important;
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
 }
 .astro-stream-logo {
     display: block;
@@ -2042,8 +2043,11 @@ body {
     transform-origin: center;
 }
 .reponse-progressive {
-    flex: 1;
+    display: block;
+    width: 100%;
+    max-width: 100%;
     min-width: 0;
+    box-sizing: border-box;
 }
 @keyframes astroRollAlong {
     0%, 100% { transform: translateX(0) rotate(-8deg); }
