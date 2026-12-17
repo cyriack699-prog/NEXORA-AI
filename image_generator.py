@@ -280,7 +280,7 @@ def generer_image(prompt):
     except Exception as erreur_gemini:
         logging.warning(
             "Gemini image indisponible : %s",
-            type(erreur_gemini).__name__
+            str(erreur_gemini)[:500]
         )
 
     try:
@@ -288,7 +288,7 @@ def generer_image(prompt):
     except Exception as erreur_cloud:
         logging.warning(
             "Cloudflare image indisponible : %s",
-            type(erreur_cloud).__name__
+            str(erreur_cloud)[:500]
         )
 
     try:
@@ -296,7 +296,7 @@ def generer_image(prompt):
     except Exception as erreur_polli:
         logging.error(
             "Pollinations image indisponible : %s",
-            type(erreur_polli).__name__
+            str(erreur_polli)[:500]
         )
         return (
             "Impossible de générer l'image pour le moment. "
