@@ -6548,6 +6548,117 @@ body.light-theme #settings .nexora-avatar::before {
 }
 </style>
 
+
+<style id="astro-logo-visual-study-v1">
+
+/* ASTRO — IDENTITE VISUELLE ET LISIBILITE */
+
+.welcome .orb.astro-logo-html-direct {
+    position: relative !important;
+    isolation: isolate !important;
+    width: 132px !important;
+    height: 132px !important;
+    min-width: 132px !important;
+    min-height: 132px !important;
+    margin: 0 auto 22px !important;
+    overflow: visible !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    border-radius: 50% !important;
+}
+
+.welcome .orb.astro-logo-html-direct::before {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    inset: -25px !important;
+    z-index: -1 !important;
+    border-radius: 50% !important;
+    background: radial-gradient(
+        circle,
+        rgba(112, 76, 255, 0.30) 0%,
+        rgba(79, 124, 255, 0.16) 42%,
+        transparent 72%
+    ) !important;
+    filter: blur(15px) !important;
+    animation: astroLogoHaloPulse 3s ease-in-out infinite !important;
+    pointer-events: none !important;
+}
+
+.welcome .astro-welcome-logo {
+    position: relative !important;
+    z-index: 1 !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    filter: none !important;
+    opacity: 1 !important;
+}
+
+body.light-theme .welcome .orb.astro-logo-html-direct::before {
+    background: radial-gradient(
+        circle,
+        rgba(79, 70, 229, 0.22) 0%,
+        rgba(99, 102, 241, 0.11) 45%,
+        transparent 72%
+    ) !important;
+}
+
+.welcome h1 {
+    font-family: Inter, -apple-system, BlinkMacSystemFont,
+                 "Segoe UI", sans-serif !important;
+    font-size: 24px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.2px !important;
+    line-height: 1.3 !important;
+}
+
+.welcome p {
+    font-family: Inter, -apple-system, BlinkMacSystemFont,
+                 "Segoe UI", sans-serif !important;
+    font-size: 15px !important;
+    line-height: 1.65 !important;
+    font-weight: 400 !important;
+}
+
+@keyframes astroLogoHaloPulse {
+    0%, 100% {
+        opacity: 0.55;
+        transform: scale(0.94);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.06);
+    }
+}
+
+@media (max-width: 700px) {
+    .welcome .orb.astro-logo-html-direct {
+        width: 116px !important;
+        height: 116px !important;
+        min-width: 116px !important;
+        min-height: 116px !important;
+    }
+
+    .welcome h1 {
+        font-size: 22px !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .welcome .orb.astro-logo-html-direct::before {
+        animation: none !important;
+    }
+}
+
+</style>
+
 </body>
 </html>
 
