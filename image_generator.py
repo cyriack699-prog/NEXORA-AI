@@ -210,6 +210,65 @@ def ameliorer_prompt(prompt):
     return prompt
 
 
+def generer_gemini(prompt):
+    cle = os.getenv("GEMINI_API_KEY")
+    if not cle:
+        raise Exception("GEMINI_API_KEY absente.")
+
+    url = "https://generativelanguage.googleapis.com/v1beta/interactions"
+
+    r = requests.post(
+        url,
+        headers={
+            "x-goog-api-key": cle,
+            "Content-Type": "application/json"
+        },
+        json={
+            "model": "gemini-3.1-flash-image",
+            "input": [
+                {
+                    "type": "text",
+                    "text": prompt[:4000]
+                }
+            ],
+            "response_format": {
+                "type": "image",
+                "mime_type": "image/png",
+                "aspect_ratio": "1:1",
+                "image_size": "1K"
+            }
+        },
+        timeout=(20, 300)
+    )
+
+    if not r.ok:
+        raise Exception(
+            f"Gemini HTTP {r.status_code}: {r.text[:500]}"
+        )
+
+    donnees = r.json()
+    image = donnees.get("output_image")
+
+    if isinstance(image, dict) and image.get("data"):
+        contenu = base64.b64decode(image["data"], validate=True)
+        resultat = sauvegarder_image(contenu)
+        if resultat:
+            return resultat
+
+    for etape in donnees.get("steps", []):
+        if etape.get("type") == "model_output":
+            for bloc in etape.get("content", []):
+                if bloc.get("type") == "image" and bloc.get("data"):
+                    contenu = base64.b64decode(
+                        bloc["data"], validate=True
+                    )
+                    resultat = sauvegarder_image(contenu)
+                    if resultat:
+                        return resultat
+
+    raise Exception("Gemini n'a retourné aucune image exploitable.")
+
+
 def generer_image(prompt):
     if not isinstance(prompt, str) or not prompt.strip():
         return "Erreur image : décris l'image souhaitée."
@@ -217,24 +276,29 @@ def generer_image(prompt):
     prompt = ameliorer_prompt(prompt.strip())
 
     try:
-        return generer_cloudflare(prompt)
+        return generer_gemini(prompt)
+    except Exception as erreur_gemini:
+        logging.warning(
+            "Gemini image indisponible : %s",
+            type(erreur_gemini).__name__
+        )
 
+    try:
+        return generer_cloudflare(prompt)
     except Exception as erreur_cloud:
         logging.warning(
             "Cloudflare image indisponible : %s",
             type(erreur_cloud).__name__
         )
 
-        try:
-            return generer_pollinations(prompt)
-
-        except Exception as erreur_polli:
-            logging.error(
-                "Pollinations image indisponible : %s",
-                type(erreur_polli).__name__
-            )
-            return (
-                "Impossible de générer l'image pour le moment. "
-                "Les moteurs d'images sont momentanément indisponibles. "
-                "Réessaie plus tard."
-            )
+    try:
+        return generer_pollinations(prompt)
+    except Exception as erreur_polli:
+        logging.error(
+            "Pollinations image indisponible : %s",
+            type(erreur_polli).__name__
+        )
+        return (
+            "Impossible de générer l'image pour le moment. "
+            "Vérifie la disponibilité du moteur Gemini sur Render."
+        )
