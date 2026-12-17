@@ -210,6 +210,95 @@ def ameliorer_prompt(prompt):
     return prompt
 
 
+def generer_ai_horde(prompt):
+    import time
+
+    base = "https://aihorde.net/api/v2"
+    headers = {
+        "apikey": "0000000000",
+        "Client-Agent": "ASTRO-AI:1.0:https://github.com/cyriack699-prog/NEXORA-AI",
+        "Content-Type": "application/json"
+    }
+
+    payload = {
+        "prompt": prompt[:3000],
+        "models": ["AlbedoBase XL (SDXL)", "Z-Image-Turbo"],
+        "params": {
+            "width": 512,
+            "height": 512,
+            "steps": 20,
+            "n": 1
+        },
+        "nsfw": False,
+        "censor_nsfw": True,
+        "r2": True
+    }
+
+    r = requests.post(
+        base + "/generate/async",
+        headers=headers,
+        json=payload,
+        timeout=40
+    )
+    r.raise_for_status()
+
+    request_id = r.json().get("id")
+    if not request_id:
+        raise Exception("AI Horde : identifiant absent.")
+
+    limite = time.monotonic() + 540
+
+    while time.monotonic() < limite:
+        time.sleep(15)
+
+        statut = requests.get(
+            f"{base}/generate/check/{request_id}",
+            headers=headers,
+            timeout=30
+        )
+
+        if statut.status_code == 404:
+            raise Exception(
+                "AI Horde : demande introuvable. "
+                + statut.text[:300]
+            )
+
+        statut.raise_for_status()
+        donnees = statut.json()
+
+        if donnees.get("faulted"):
+            raise Exception(
+                "AI Horde : " + str(donnees)[:500]
+            )
+
+        if donnees.get("done"):
+            resultat = requests.get(
+                f"{base}/generate/status/{request_id}",
+                headers=headers,
+                timeout=30
+            )
+            resultat.raise_for_status()
+
+            generations = resultat.json().get("generations", [])
+
+            if not generations or not generations[0].get("img"):
+                raise Exception("AI Horde : aucune image reçue.")
+
+            image = requests.get(
+                generations[0]["img"],
+                timeout=60
+            )
+            image.raise_for_status()
+
+            chemin = sauvegarder_image(image.content)
+            if chemin:
+                return chemin
+
+            raise Exception("AI Horde : image invalide.")
+
+    raise TimeoutError("AI Horde : attente maximale dépassée.")
+
+
 def generer_gemini(prompt):
     cle = os.getenv("GEMINI_API_KEY")
     if not cle:
@@ -274,6 +363,14 @@ def generer_image(prompt):
         return "Erreur image : décris l'image souhaitée."
 
     prompt = ameliorer_prompt(prompt.strip())
+
+    try:
+        return generer_ai_horde(prompt)
+    except Exception as erreur_horde:
+        logging.warning(
+            "AI Horde image indisponible : %s",
+            str(erreur_horde)[:500]
+        )
 
     try:
         return generer_gemini(prompt)

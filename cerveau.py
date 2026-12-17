@@ -273,7 +273,9 @@ RÈGLES D'ADAPTATION :
         )
 
     try:
-        return generer_texte(
+        from astro_omega4 import raisonner_omega4 as raisonner_omega
+
+        return raisonner_omega(
             messages,
             max_tokens=limites.get(longueur, 800),
             temperature=temperatures.get(creativite, 0.7),
