@@ -268,12 +268,12 @@ RÈGLES D'ADAPTATION :
     if mode_ia not in ("rapide", "collaboratif"):
         mode_ia = (
             "collaboratif"
-            if longueur == "detaillee" or len(message.strip()) > 500
+            if len(message.strip()) > 500
             else "rapide"
         )
 
     try:
-        from astro_omega4 import raisonner_omega4 as raisonner_omega
+        from astro_omega5 import raisonner_omega5 as raisonner_omega
 
         return raisonner_omega(
             messages,

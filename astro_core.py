@@ -313,9 +313,13 @@ def generer_texte(
             )
             erreurs.append(erreur)
 
+    cause = next(
+        (e for e in erreurs if isinstance(e, CloudflareSafetyError)),
+        erreurs[-1] if erreurs else None
+    )
     raise RuntimeError(
         "Aucun fournisseur de texte n'a pu répondre."
-    ) from erreurs[-1]
+    ) from cause
 
 
 def _generer_collaboratif(
@@ -330,50 +334,54 @@ def _generer_collaboratif(
     resultats = {}
     erreurs = {}
 
-    with ThreadPoolExecutor(max_workers=3) as executor:
-
-        travaux = {
-            nom: executor.submit(
-                fonction,
-                messages,
-                max_tokens,
-                temperature,
-                timeout=timeout
+    # Appels séquentiels : évite les pointes de requêtes simultanées.
+    # Deux résultats suffisent pour effectuer une comparaison.
+    for nom, fonction in fournisseurs.items():
+        try:
+            resultat = fonction(
+                messages, max_tokens, temperature, timeout
             )
-            for nom, fonction in fournisseurs.items()
-        }
 
-        for nom, travail in travaux.items():
-            try:
-                resultats[nom] = travail.result()
-
+            if isinstance(resultat, str) and resultat.strip():
+                resultats[nom] = resultat.strip()
                 logger.info(
                     "COLLABORATION : %s a répondu.",
                     nom
                 )
 
-            except Exception as erreur:
-                logger.warning(
-                    "COLLABORATION : %s indisponible (%s).",
-                    nom,
-                    type(erreur).__name__
-                )
-                erreurs[nom] = erreur
+            if len(resultats) >= 2:
+                break
+
+        except Exception as erreur:
+            logger.warning(
+                "COLLABORATION : %s indisponible (%s).",
+                nom,
+                type(erreur).__name__
+            )
+            erreurs[nom] = erreur
 
     if not resultats:
-        cause = next(iter(erreurs.values()), None)
-
+        cause = next(
+            (
+                e for e in erreurs.values()
+                if isinstance(e, CloudflareSafetyError)
+            ),
+            next(iter(erreurs.values()), None)
+        )
         raise RuntimeError(
             "Aucun modèle n'a pu participer à la collaboration."
         ) from cause
 
+    premier_nom = next(iter(resultats))
+    premiere_reponse = resultats[premier_nom]
+
+    # Un seul résultat exploitable : aucun appel de synthèse inutile.
     if len(resultats) == 1:
-        nom = next(iter(resultats))
         logger.info(
             "COLLABORATION : un seul moteur disponible (%s).",
-            nom
+            premier_nom
         )
-        return next(iter(resultats.values()))
+        return premiere_reponse
 
     derniere_demande = messages[-1].get("content", "")
 
@@ -384,45 +392,46 @@ def _generer_collaboratif(
                 "Tu es le synthétiseur central d'ASTRO AI. "
                 "Compare les réponses, corrige les contradictions "
                 "lorsque possible et produis une réponse claire. "
-                "N'invente aucune information."
+                "N'invente aucune information. "
+                "Termine toutes tes phrases et ta réponse."
             )
         },
         {
             "role": "user",
             "content": (
-                "Demande initiale :\n"
-                f"{derniere_demande}\n\n"
-                "Réponses :\n"
-                + "\n\n".join(
-                    f"{nom} :\n{texte}"
+                "Demande initiale :\\n"
+                f"{derniere_demande}\\n\\n"
+                "Réponses à comparer :\\n"
+                + "\\n\\n".join(
+                    f"{nom} :\\n{texte}"
                     for nom, texte in resultats.items()
                 )
             )
         }
     ]
 
-    for nom, fonction in fournisseurs.items():
-        try:
-            resultat = fonction(
-                synthese, max_tokens, temperature, timeout
-            )
+    # Une seule tentative de synthèse, sans boucle de fournisseurs.
+    syntheseur = fournisseurs[premier_nom]
 
+    try:
+        resultat = syntheseur(
+            synthese, max_tokens, temperature, timeout
+        )
+
+        if isinstance(resultat, str) and resultat.strip():
             logger.info(
-                "COLLABORATION : synthèse finale réalisée par %s.",
-                nom
+                "COLLABORATION : synthèse réalisée par %s.",
+                premier_nom
             )
+            return resultat.strip()
 
-            return resultat
-
-        except Exception as erreur:
-            logger.warning(
-                "COLLABORATION : synthèse avec %s impossible (%s).",
-                nom,
-                type(erreur).__name__
-            )
+    except Exception as erreur:
+        logger.warning(
+            "COLLABORATION : synthèse indisponible (%s).",
+            type(erreur).__name__
+        )
 
     logger.warning(
-        "COLLABORATION : utilisation du premier résultat disponible."
+        "COLLABORATION : retour au premier résultat disponible."
     )
-
-    return next(iter(resultats.values()))
+    return premiere_reponse

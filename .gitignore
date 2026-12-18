@@ -45,3 +45,17 @@ templates/connexion.html.*
 templates/index.html.*
 templates/index_avant_*
 templates/index_backup*.html
+# ASTRO BRIDGE - fichiers locaux et secrets
+.venv-bridge/
+astro_bridge/secrets/
+astro_bridge/*.secret
+astro_bridge/*.log
+
+# ASTRO BRIDGE - fichiers locaux sensibles
+__pycache__/
+*.py[cod]
+*.secret
+*.token
+*.log
+astro_bridge/backups/
+astro_bridge/secrets/
