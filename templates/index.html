@@ -3186,10 +3186,23 @@ function retirerPhoto(){
         urlApercuPhoto = null;
     }
 
-    document.getElementById("image-apercu").src = "";
-    document.getElementById("apercu-photo").hidden = true;
-    document.getElementById("camera-input").value = "";
-    document.getElementById("gallery-input").value = "";
+    const image = document.getElementById("image-apercu");
+    const apercu = document.getElementById("apercu-photo");
+    const camera = document.getElementById("camera-input");
+    const galerie = document.getElementById("gallery-input");
+
+    if(image){
+        image.removeAttribute("src");
+        image.src = "";
+    }
+
+    if(apercu){
+        apercu.hidden = true;
+        apercu.style.display = "none";
+    }
+
+    if(camera) camera.value = "";
+    if(galerie) galerie.value = "";
 }
 
 async function envoyerPhotoEnAttente(){
@@ -3236,7 +3249,10 @@ async function envoyerPhotoEnAttente(){
     }catch(e){
         attente.textContent = e.message || "Impossible d'analyser la photo.";
     }finally{
-        retirerPhoto();
+        if(!attente.textContent.includes("Impossible d'analyser") &&
+           !attente.textContent.includes("Erreur serveur")){
+            retirerPhoto();
+        }
         bouton.disabled=false;
         chat.scrollTop=chat.scrollHeight;
     }

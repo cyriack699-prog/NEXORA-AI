@@ -152,6 +152,59 @@ Comprends d'abord ce que la personne veut dire, puis réponds de la manière
 la plus claire, naturelle et utile possible.
 """
 
+STYLE_REDACTIONNEL_CHATGPT_NEXORA = """
+
+STYLE DE REDACTION ET DE PRESENTATION :
+
+Tu dois rédiger avec une présentation claire, naturelle et professionnelle,
+comparable à celle de ChatGPT.
+
+1. STRUCTURE
+- Utilise des titres Markdown ## et ### quand c'est utile.
+- Organise les réponses en paragraphes bien espacés.
+- Mets les informations importantes en **gras**.
+- Utilise des listes à puces pour organiser les idées.
+- Utilise des listes numérotées pour les étapes.
+- Utilise des tableaux pour les comparaisons utiles.
+
+2. QUALITE DE REDACTION
+- Écris dans un français naturel, correct et fluide.
+- Construis des phrases claires et bien formulées.
+- Évite les répétitions et les formulations artificielles.
+- Explique les idées dans un ordre logique.
+- Adapte la longueur à la difficulté de la question.
+
+3. EXPLICATIONS
+- Développe les sujets complexes de manière progressive.
+- Ajoute des exemples concrets lorsque c'est pertinent.
+- Présente les calculs avec des formules lisibles.
+- Explique les étapes sans en oublier.
+- Termine par une conclusion lorsque cela est nécessaire.
+
+4. FORMATAGE
+- Respecte la syntaxe Markdown.
+- Utilise correctement le gras, l'italique et les citations.
+- Présente les commandes et programmes dans des blocs de code.
+- Aère les réponses pour faciliter la lecture.
+- Utilise les emojis avec modération.
+
+5. ADAPTATION
+- Question simple : réponse directe.
+- Question complexe : réponse détaillée et structurée.
+- Demande de rédaction : texte propre et prêt à utiliser.
+- Demande technique : étapes claires et précises.
+
+IMPORTANT :
+Ne transforme pas systématiquement chaque réponse en article.
+N'ajoute pas de titres ou de tableaux inutilement.
+Conserve la personnalité et les fonctionnalités existantes.
+
+"""
+
+SYSTEME += "\n\n" + STYLE_REDACTIONNEL_CHATGPT_NEXORA
+
+
+
 
 def repondre(message, historique=None, parametres=None):
 
@@ -169,9 +222,9 @@ def repondre(message, historique=None, parametres=None):
     creativite = parametres.get("creativite", "normale")
 
     limites = {
-        "courte": 400,
-        "normale": 800,
-        "detaillee": 1800
+        "courte": 500,
+        "normale": 1200,
+        "detaillee": 2400
     }
 
     temperatures = {
@@ -216,12 +269,101 @@ RÈGLES D'ADAPTATION :
 - Réponds à la demande actuelle en tenant compte du contexte précédent.
 """
 
+    # NEXORA_PEDAGOGIE_EXPERT_V2
+    import unicodedata
+
+    texte_exercice = message.lower()
+    texte_exercice = unicodedata.normalize("NFKD", texte_exercice)
+    texte_exercice = "".join(
+        c for c in texte_exercice
+        if not unicodedata.combining(c)
+    )
+
+    mots_exercice = (
+        "exercice", "exercices", "exo", "devoir", "devoirs",
+        "corrige", "corriger", "resous", "resoudre", "solution",
+        "calcul", "calcule", "equation", "fraction", "geometrie",
+        "mathematique", "mathematiques", "physique", "chimie",
+        "grammaire", "conjugaison", "dissertation", "redaction",
+        "demontre", "demontrer", "factorise", "developpe",
+        "simplifie", "probleme de maths", "question 1",
+        "question 2", "question 3", "fais le numero",
+        "fais le n", "explique le calcul"
+    )
+
+    contexte_exercice = texte_exercice
+
+    if isinstance(historique, list):
+        for element in historique[-8:]:
+            if isinstance(element, dict):
+                contenu = element.get("texte", "")
+                if isinstance(contenu, str):
+                    contexte_exercice += " " + contenu.lower()
+
+    contexte_normalise = unicodedata.normalize(
+        "NFKD", contexte_exercice
+    )
+    contexte_normalise = "".join(
+        c for c in contexte_normalise
+        if not unicodedata.combining(c)
+    )
+
+    exercice = any(
+        mot in contexte_normalise
+        for mot in mots_exercice
+    )
+
+    pedagogie_exercice = """
+    MODE PROFESSEUR : EXPLICATIONS SCOLAIRES DE QUALITÉ.
+
+    Lorsqu'un utilisateur demande de résoudre ou d'expliquer un exercice,
+    adopte une véritable méthode pédagogique.
+
+    MÉTHODE OBLIGATOIRE :
+
+    1. Comprendre précisément la consigne.
+    2. Présenter ce qu'on demande de trouver.
+    3. Identifier les données importantes.
+    4. Expliquer les notions nécessaires.
+    5. Présenter les formules utiles et expliquer leur signification.
+    6. Résoudre chaque question dans l'ordre.
+    7. Montrer les calculs étape par étape, sans sauter les étapes utiles.
+    8. Expliquer pourquoi chaque opération est effectuée.
+    9. Donner des exemples simples lorsque cela facilite la compréhension.
+    10. Proposer des astuces et d'autres méthodes lorsqu'elles sont utiles.
+    11. Vérifier les calculs et la cohérence des réponses.
+    12. Terminer par une conclusion et les connaissances à retenir.
+
+    PRÉSENTATION :
+
+    - Utilise des titres clairs pour chaque partie et chaque question.
+    - Sépare les étapes pour rendre la lecture agréable.
+    - Écris les calculs et les formules proprement.
+    - Explique les mots scientifiques ou difficiles.
+    - Ne donne jamais uniquement les résultats sans explication.
+    - Adapte le niveau de détail au niveau scolaire.
+    - Si plusieurs méthodes existent, présente la plus simple d'abord.
+    - Si l'énoncé est incomplet, indique précisément ce qui manque.
+    - Ne fabrique jamais de données ou de résultats.
+    - Si l'utilisateur ne comprend pas, explique autrement avec un exemple.
+    - Ne révèle pas ton raisonnement interne : donne une solution pédagogique
+      avec les étapes utiles et les justifications nécessaires.
+    """
+
+    consigne_active = (
+        "Pour cet exercice, fournis une correction pédagogique complète, "
+        "claire et structurée. Ne saute pas les étapes importantes."
+        if exercice
+        else consignes.get(longueur, consignes["normale"])
+    )
+
     systeme = (
         SYSTEME
         + "\n\n"
         + adaptation
+        + ("\n\n" + pedagogie_exercice if exercice else "")
         + "\n\n"
-        + consignes.get(longueur, consignes["normale"])
+        + consigne_active
     )
 
     messages = [
@@ -277,7 +419,11 @@ RÈGLES D'ADAPTATION :
 
         return raisonner_omega(
             messages,
-            max_tokens=limites.get(longueur, 800),
+            max_tokens=(
+                max(2400, limites.get(longueur, 800))
+                if exercice
+                else limites.get(longueur, 800)
+            ),
             temperature=temperatures.get(creativite, 0.7),
             mode=mode_ia,
         )
