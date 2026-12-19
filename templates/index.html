@@ -3231,13 +3231,39 @@ async function envoyerPhotoEnAttente(){
         formulaire.append("photo",fichier);
         formulaire.append("message",texte);
 
-        const resultat = await fetch("/chat",{
-            method:"POST",
-            body:formulaire
-        });
+        let resultat;
 
-        const donnees = await resultat.json();
-        if(!resultat.ok) throw new Error(donnees.response || "Erreur serveur");
+        try {
+            resultat = await fetch("/chat", {
+                method: "POST",
+                body: formulaire
+            });
+        } catch (erreurReseau) {
+            throw new Error(
+                "Connexion au serveur impossible. Vérifie ta connexion Internet et réessaie."
+            );
+        }
+
+        const contenuType = resultat.headers.get("content-type") || "";
+        if (!contenuType.includes("application/json")) {
+            throw new Error(
+                "Le serveur a renvoyé une réponse invalide (HTTP " +
+                resultat.status + ")."
+            );
+        }
+
+        let donnees;
+        try {
+            donnees = await resultat.json();
+        } catch (erreurJSON) {
+            throw new Error("Impossible de lire la réponse du serveur.");
+        }
+
+        if (!resultat.ok) {
+            throw new Error(
+                donnees.response || "Erreur serveur HTTP " + resultat.status
+            );
+        }
 
         await afficherTexteProgressif(
             attente,

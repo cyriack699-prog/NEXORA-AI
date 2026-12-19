@@ -174,11 +174,24 @@ def chat():
             if len(message) > 4000:
                 return jsonify({"response": "Ton message est trop long."}), 400
 
-            reponse = analyser_photo(image, message)
+            app.logger.info(
+                "VISION : réception photo (%s octets, %s)",
+                len(image), photo.mimetype
+            )
 
-            return jsonify({
-                "response": reponse or "Je n'ai pas pu analyser la photo."
-            })
+            try:
+                reponse = analyser_photo(image, message)
+                if not isinstance(reponse, str) or not reponse.strip():
+                    reponse = "Je n'ai pas pu analyser la photo."
+
+                app.logger.info("VISION : analyse terminée")
+                return jsonify({"response": reponse})
+
+            except Exception:
+                app.logger.exception("VISION : erreur pendant l'analyse")
+                return jsonify({
+                    "response": "Une erreur interne est survenue pendant l'analyse de la photo."
+                }), 500
 
 
         fichier = request.files.get("fichier")
