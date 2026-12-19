@@ -6664,6 +6664,105 @@ body.light-theme .welcome .orb.astro-logo-html-direct::before {
 })();
 </script>
 
+
+<style id="astro-fix-boutons-position">
+/* ASTRO_FIX_BOUTONS_POSITION_V1 */
+
+/* Les boutons restent ancrés en bas de la barre */
+#zone {
+    align-items: flex-end !important;
+}
+
+/* Les boutons ne grandissent pas avec le champ de texte */
+#zone .attach-wrap,
+#zone #bouton-vocal,
+#zone #bouton {
+    flex: 0 0 auto !important;
+    align-self: flex-end !important;
+    transform: none !important;
+}
+
+/* Seule la zone de saisie peut prendre de la hauteur */
+#zone .input-box {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+}
+
+/* Empêche les boutons de changer de dimensions */
+#zone .photo-btn,
+#zone #bouton-vocal,
+#zone #bouton {
+    flex-shrink: 0 !important;
+    box-sizing: border-box !important;
+}
+</style>
+
+
+<style id="astro-fix-apercu-photo-v1">
+/* ASTRO : aperçu image au-dessus du texte */
+
+#zone {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+}
+
+#zone .input-box {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: center !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+#zone #apercu-photo {
+    position: relative !important;
+    display: block;
+    flex: 0 0 76px !important;
+    align-self: flex-start !important;
+    width: 76px !important;
+    height: 76px !important;
+    max-width: 100% !important;
+    margin: 5px 0 4px !important;
+    box-sizing: border-box !important;
+}
+
+#zone #apercu-photo[hidden] {
+    display: none !important;
+}
+
+#zone #apercu-photo img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    border-radius: 12px !important;
+}
+
+#zone #question {
+    display: block !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+}
+
+#zone .attach-wrap,
+#zone #bouton-vocal,
+#zone #bouton {
+    flex-shrink: 0 !important;
+    align-self: center !important;
+    box-sizing: border-box !important;
+    transform: none;
+}
+</style>
+
 </body>
 </html>
 
