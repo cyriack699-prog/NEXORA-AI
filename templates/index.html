@@ -3129,31 +3129,53 @@ function lireReponseVocale(texte){
 let photoEnAttente = null;
 let urlApercuPhoto = null;
 
-function envoyerPhoto(champ){
-    const fichier = champ.files[0];
+async function envoyerPhoto(champ){
+    const fichier = champ?.files?.[0];
     if(!fichier) return;
 
     if(!fichier.type.startsWith("image/")){
         alert("Choisis une image valide.");
-        champ.value="";
+        champ.value = "";
         return;
     }
 
     if(fichier.size > 8 * 1024 * 1024){
         alert("Image trop volumineuse : 8 Mo maximum.");
-        champ.value="";
+        champ.value = "";
         return;
     }
 
-    photoEnAttente = fichier;
+    try {
+        const apercu = await new Promise((resolve, reject) => {
+            const lecteur = new FileReader();
+            lecteur.onload = () => resolve(lecteur.result);
+            lecteur.onerror = () => reject(new Error("Lecture de l'image impossible."));
+            lecteur.readAsDataURL(fichier);
+        });
 
-    if(urlApercuPhoto) URL.revokeObjectURL(urlApercuPhoto);
-    urlApercuPhoto = URL.createObjectURL(fichier);
+        const image = document.getElementById("image-apercu");
+        const conteneur = document.getElementById("apercu-photo");
 
-    document.getElementById("image-apercu").src = urlApercuPhoto;
-    document.getElementById("apercu-photo").hidden = false;
-    document.getElementById("menu-ajout").classList.remove("ouvert");
-    input.focus();
+        if(!image || !conteneur) {
+            throw new Error("Zone d'aperçu introuvable.");
+        }
+
+        if(urlApercuPhoto){
+            URL.revokeObjectURL(urlApercuPhoto);
+            urlApercuPhoto = null;
+        }
+
+        photoEnAttente = fichier;
+        image.src = apercu;
+        conteneur.hidden = false;
+
+        document.getElementById("menu-ajout")?.classList.remove("ouvert");
+        input.focus();
+
+    } catch(e) {
+        champ.value = "";
+        alert(e.message || "Impossible d'afficher cette image.");
+    }
 }
 
 function retirerPhoto(){
@@ -6760,6 +6782,66 @@ body.light-theme .welcome .orb.astro-logo-html-direct::before {
     align-self: center !important;
     box-sizing: border-box !important;
     transform: none;
+}
+</style>
+
+
+<style id="astro-correctif-final-image-boutons-logo">
+/* ASTRO : aperçu image fiable */
+#zone #apercu-photo {
+    width: 76px !important;
+    height: 76px !important;
+    flex: 0 0 76px !important;
+    overflow: visible !important;
+    align-self: flex-start !important;
+    margin: 5px 0 5px !important;
+}
+
+#zone #apercu-photo img {
+    display: block !important;
+    width: 76px !important;
+    height: 76px !important;
+    object-fit: cover !important;
+    border-radius: 12px !important;
+}
+
+/* Image au-dessus, texte en dessous */
+#zone .input-box {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-end !important;
+    min-width: 0 !important;
+}
+
+/* Boutons en bas de la barre */
+#zone {
+    align-items: flex-end !important;
+}
+
+#zone .attach-wrap,
+#zone #bouton-vocal,
+#zone #bouton {
+    align-self: flex-end !important;
+    flex-shrink: 0 !important;
+    transform: none !important;
+}
+
+/* Suppression complète du halo bleu du logo d'accueil */
+.welcome .orb.astro-logo-html-direct::before,
+.welcome .orb.astro-logo-html-direct::after {
+    content: none !important;
+    display: none !important;
+    animation: none !important;
+    background: none !important;
+    box-shadow: none !important;
+    filter: none !important;
+}
+
+.welcome .orb.astro-logo-html-direct,
+.welcome .astro-welcome-logo {
+    box-shadow: none !important;
+    filter: none !important;
 }
 </style>
 
